@@ -1,94 +1,94 @@
-﻿terim,varyantlar,dil
-array,,en
-stack,,en
-queue,,en
-linked list,,en
-pointer,,en
-node,,en
-tree,,en
-binary tree,,en
-binary search,,en
-heap,,en
-hash,,en
-hash table,,en
-graph,,en
-index,indeks,en
-loop,,en
-class,,en
-object,,en
-method,,en
-function,,en
-string,,en
-integer,,en
-recursion,,en
-push,,en
-pop,,en
-insert,,en
-delete,,en
-search,,en
-sort,,en
-merge sort,,en
-quick sort,,en
-bubble sort,,en
-parent,,en
-child,,en
-root,,en
-leaf,,en
-dizi,,tr
-yığın,,tr
-kuyruk,,tr
-bağlı liste,,tr
-işaretçi,,tr
-düğüm,,tr
-ağaç,,tr
-ikili ağaç,,tr
-ikili arama,,tr
-özyineleme,,tr
-fonksiyon,,tr
-algoritma,,tr
-karmaşıklık,,tr
-döngü,,tr
-değişken,,tr
-sınıf,,tr
-nesne,,tr
-sıralama,,tr
-bellek,,tr
-çizge,graf,tr
-set,,en
-tuple,,en
-discard,,en
-remove,,en
-clear,,en
-add,,en
-update,,en
-sorted,,en
-type,,en
-key error,,en
-print,,en
-printf,,en
-scanf,,en
-int,,en
-char,,en
-float,,en
-double,,en
-for,,en
-ram,,en
-syntax,,en
-ampersand,,en
-indirection,,en
-top,,en
-null,,en
-code reuse,,en
-complexity,,en
-run,,en
-random,,en
-eleman,,tr
-liste,,tr
-metot,metod,tr
-indis,,tr
-adres,,tr
-parantez,,tr
-küme,,tr
-operatör,,tr
-karakter,,tr
-yıldız,,tr
+﻿terim,varyantlar,dil,kaynak
+array,,en,on_sozluk
+stack,,en,on_sozluk
+queue,,en,on_sozluk
+linked list,,en,on_sozluk
+pointer,,en,on_sozluk
+node,,en,on_sozluk
+tree,,en,on_sozluk
+binary tree,,en,on_sozluk
+binary search,,en,on_sozluk
+heap,,en,on_sozluk
+hash,,en,on_sozluk
+hash table,,en,on_sozluk
+graph,,en,on_sozluk
+index,indeks,en,on_sozluk
+loop,,en,on_sozluk
+class,,en,on_sozluk
+object,,en,on_sozluk
+method,,en,on_sozluk
+function,,en,on_sozluk
+string,,en,on_sozluk
+integer,,en,on_sozluk
+recursion,,en,on_sozluk
+push,,en,on_sozluk
+pop,,en,on_sozluk
+insert,,en,on_sozluk
+delete,,en,on_sozluk
+search,,en,on_sozluk
+sort,,en,on_sozluk
+merge sort,,en,on_sozluk
+quick sort,,en,on_sozluk
+bubble sort,,en,on_sozluk
+parent,,en,on_sozluk
+child,,en,on_sozluk
+root,,en,on_sozluk
+leaf,,en,on_sozluk
+dizi,,tr,on_sozluk
+yığın,,tr,on_sozluk
+kuyruk,,tr,on_sozluk
+bağlı liste,,tr,on_sozluk
+işaretçi,,tr,on_sozluk
+düğüm,,tr,on_sozluk
+ağaç,,tr,on_sozluk
+ikili ağaç,,tr,on_sozluk
+ikili arama,,tr,on_sozluk
+özyineleme,,tr,on_sozluk
+fonksiyon,,tr,on_sozluk
+algoritma,,tr,on_sozluk
+karmaşıklık,,tr,on_sozluk
+döngü,,tr,on_sozluk
+değişken,,tr,on_sozluk
+sınıf,,tr,on_sozluk
+nesne,,tr,on_sozluk
+sıralama,,tr,on_sozluk
+bellek,,tr,on_sozluk
+çizge,graf,tr,on_sozluk
+set,,en,altin_sonrasi
+tuple,,en,altin_sonrasi
+discard,,en,altin_sonrasi
+remove,,en,altin_sonrasi
+clear,,en,altin_sonrasi
+add,,en,altin_sonrasi
+update,,en,altin_sonrasi
+sorted,,en,altin_sonrasi
+type,,en,altin_sonrasi
+key error,,en,altin_sonrasi
+print,,en,altin_sonrasi
+printf,,en,altin_sonrasi
+scanf,,en,altin_sonrasi
+int,,en,altin_sonrasi
+char,,en,altin_sonrasi
+float,,en,altin_sonrasi
+double,,en,altin_sonrasi
+for,,en,altin_sonrasi
+ram,,en,altin_sonrasi
+syntax,,en,altin_sonrasi
+ampersand,,en,altin_sonrasi
+indirection,,en,altin_sonrasi
+top,,en,altin_sonrasi
+null,,en,altin_sonrasi
+code reuse,,en,altin_sonrasi
+complexity,,en,altin_sonrasi
+run,,en,altin_sonrasi
+random,,en,altin_sonrasi
+eleman,,tr,altin_sonrasi
+liste,,tr,altin_sonrasi
+metot,metod,tr,altin_sonrasi
+indis,,tr,altin_sonrasi
+adres,,tr,altin_sonrasi
+parantez,,tr,altin_sonrasi
+küme,,tr,altin_sonrasi
+operatör,,tr,altin_sonrasi
+karakter,,tr,altin_sonrasi
+yıldız,,tr,altin_sonrasi
