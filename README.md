@@ -11,12 +11,27 @@ kod/
   veri/        video tarama ve indirme
   asr/         Whisper ile yazıya çevirme
   metrikler/   WER, CER ve THO hesabı
-  baseline/    özet ve soru üretimi
+  baseline/    özet ve soru üretimi (vize)
+  enjeksiyon/  seed'li hata enjeksiyonu ve parçalama (final)
+  uretim/      llm sarmalayıcısı ve istemler (final)
+  rag/         materyal-rag getiricisi (final)
+  lora/        qlora veri hazırlama, hedef üretimi, eğitim (final)
+  deney/       deney çalıştırma, değerlendirme, istatistik, grafikler (final)
+  demo/        uçtan uca demo ve rtf (final)
+  deneyleri_calistir.py  tüm final deneylerini sırayla çalıştırır
+testler/       birim testleri (pytest)
+notebooks/     google colab yedeği
+docs/          deney tasarımı ve gerekçeler
 veri/
   lisans/            video listesi ve lisans bilgileri
   sozluk/            terim sözlükleri
   altin_transkript/  elle kontrol edilmiş transkriptler
   asr_ciktilari/     Whisper çıktıları
+  enjeksiyon/        hata enjeksiyonu koşulları (24 parça x 88 koşul)
+  referans_ozet/     insan referans özet ve soruları (doğrulama bekliyor)
+  lora/              qlora eğitim girdileri ve konuşmacı ayrımı
+  materyal/          rag için açık lisanslı ders materyali (indirilecek)
+  VERI_KARTI.md      veri kartı ve lisanslar
 sonuclar/      metrik tabloları
 rapor/         IEEE raporu
 ```
@@ -94,3 +109,40 @@ python kod/baseline/degerlendir.py --referans altin
 | small | %20,0 | %7,4 | %13,4 | %21,9 | %7,8 |
 | medium | %15,5 | %6,1 | %8,7 | %15,2 | %4,4 |
 | large-v3 | %14,9 | %6,4 | %7,1 | %13,1 | %3,1 |
+
+## Final aşaması
+
+Deney tasarımının gerekçeleri `docs/deney_tasarimi.md`, veri ve lisans bilgileri `veri/VERI_KARTI.md` dosyasındadır. Gerçek ders slaytları bulunamadığı için RAG yöntemi açık lisanslı ders materyaliyle kurulmuştur ve "Materyal-RAG" olarak adlandırılır.
+
+GPU gerektirmeyen adımlar:
+
+```
+python -m pytest testler -q                 # birim testleri
+python kod/enjeksiyon/kosul_uret.py         # 2112 enjeksiyon koşulu (seed 13, 42, 2026)
+python kod/lora/veri_hazirla.py             # qlora girdileri (yalnızca geliştirme konuşmacıları)
+python kod/asr/rtf.py                       # whisper rtf tablosu
+python kod/veri/referans_hazirla.py         # insan referans tablosu
+```
+
+GPU gerektiren deneylerin tamamı (kaldığı yerden devam eder):
+
+```
+python kod/deneyleri_calistir.py
+python kod/deneyleri_calistir.py --adim analiz     # yalnızca değerlendirme ve grafikler
+```
+
+Uçtan uca demo:
+
+```
+python kod/demo/demo.py --video EEFm-EhVjTk --baslangic 300 --bitis 435 --rag
+```
+
+### Whisper gerçek zaman çarpanı (RTX 4060, float16)
+
+| Model | RTF | Gerçek zamanın kaç katı |
+|---|---|---|
+| small | 0,051 | 19,6 |
+| medium | 0,072 | 13,9 |
+| large-v3 | 0,096 | 10,4 |
+
+small ve medium koşularının bir bölümünde GPU başka bir işle paylaşıldı; bu iki değer üst sınır olarak yorumlanmalıdır.
