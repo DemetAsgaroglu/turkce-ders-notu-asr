@@ -146,3 +146,11 @@ python kod/demo/demo.py --video EEFm-EhVjTk --baslangic 300 --bitis 435 --rag
 | large-v3 | 0,096 | 10,4 |
 
 small ve medium koşularının bir bölümünde GPU başka bir işle paylaşıldı; bu iki değer üst sınır olarak yorumlanmalıdır.
+
+### Final belgeleri
+
+```bash
+python kod/rapor/belge_uret.py --masaustu
+```
+
+Teknik rapor, makale (docx + pdf) ve sunum `rapor/final/` klasörüne, `--masaustu` ile ayrıca `Masaüstü/NLP_Final_Projesi` klasörüne yazılır. Sayılar sonuç dosyalarından okunur; GPU deneyleri bitmeden üretilen belgelerde ilgili yerler sarı "BEKLİYOR" kutusuyla gösterilir. Windows'ta `CALISTIR.bat` kurulum, testler, tüm deneyler ve belge üretimini tek seferde yapar.
