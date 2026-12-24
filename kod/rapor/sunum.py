@@ -143,7 +143,7 @@ def build(path):
         ("Telafi", ["Materyal-RAG (açık lisanslı)", "QLoRA öz-damıtma, RAG+QLoRA"], GREEN),
         ("Veri katkısı", ["1 saat altın transkript", "93 terimlik sözlük, veri kartı"], BLUE)]):
         card(s, Inches(0.6 + i * 3.1), Inches(2.0), Inches(2.9), Inches(3.2), t, b, c, size=15)
-    notes(s, "Türkçe ders kayıtlarında terim düzeyinde yayılımı ölçen ilk sistematik çalışma.")
+    notes(s, "Türkçe ders kayıtlarında terim düzeyinde yayılımı ölçen bir çalışmaya literatür taramamızda rastlamadık.")
 
     s = base(prs, "Sistem mimarisi", "Yöntem")
     picture(s, veri.fig("mimari.png"), Inches(0.6), Inches(1.7), w=Inches(12.1))

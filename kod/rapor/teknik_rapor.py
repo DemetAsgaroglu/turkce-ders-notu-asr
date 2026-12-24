@@ -52,8 +52,8 @@ def developments():
             "Standart kütüphane (random, re, csv, json); ölçümde jiwer yerine projenin kendi Levenshtein hizalaması (`hesapla.py`).",
             "Yeni: `kod/enjeksiyon/hata_enjeksiyonu.py`, `kosul_uret.py`, `parcalar.py`; çıktılar `veri/enjeksiyon/kosullar.jsonl` (2112 satır), `sonuclar/enjeksiyon/gerceklesen_hata.csv`.",
             "Seed'ler 13, 42, 2026; WER seviyeleri %5/10/15/20/30; terim seviyeleri %25/50/75/100; terim silme olasılığı 0,25.",
-            "`testler/test_enjeksiyon.py` (20+ test): aynı seed aynı çıktı, farklı seed farklı çıktı, gerçekleşen WER hedefe ±0,5 puan, kontrol koşulunda tüm terimler korunur, değiştirme yeni bir terim üretmez.",
-            "Gerçekleşen WER hedefle örtüşür (Tablo 4.2, Şekil 4.1). 24 parça × 88 koşul = 2112 metin üretildi.",
+            "`testler/test_enjeksiyon.py` (20+ test): aynı seed aynı çıktı, farklı seed farklı çıktı, tek örnek metinde WER hedefe ±5 puan içinde, kontrol koşulunda tüm terimler korunur, değiştirme yeni bir terim üretmez.",
+            "Silme, ekleme ve değiştirmede ortalama WER hedefe 0,1 puandan yakın; karma türde hedefin altında (%30 hedefte %28,1) (Tablo 4.3, Şekil 4.1). 24 parça × 88 koşul = 2112 metin üretildi.",
         ]),
         ("Terim sözlüğünde sızıntı denetimi", [
             "93 terimlik tek bir sözlük vardı; kaynağı belirtilmiyordu.",
@@ -111,7 +111,7 @@ def developments():
             "e5 çok dilli ve Türkçede iyi sonuç verir; BM25 güçlü ve klasik bir karşılaştırma noktasıdır.",
             "sentence-transformers, requests, numpy.",
             "Yeni: `kod/rag/materyal_indir.py`, `kod/rag/getirici.py`; veri: `veri/materyal/`.",
-            ("k=" + str(sel.get("k")) + " (geliştirme parçalarında seçildi)" if sel else "k ∈ {1,3,5} yalnızca 6 geliştirme parçasında seçilir") + "; BM25 k1=1,5, b=0,75.",
+            ("k=" + str(sel.get("secilen_k")) + " (geliştirme parçalarında seçildi)" if sel else "k ∈ {1,3,5} yalnızca 6 geliştirme parçasında seçilir") + "; BM25 k1=1,5, b=0,75.",
             "Getirici birim testi ve elle inceleme; seçim test verisi görmeden yapılır.",
             ("Sonuçlar Bölüm 4.6'da." if methods else pending_text),
         ]),
@@ -500,7 +500,7 @@ def section4(doc):
     doc.add_heading("4.6 Telafi yöntemlerinin karşılaştırılması", 2)
     sel = veri.selection()
     if sel:
-        para(doc, f"Geliştirme parçalarında seçilen k: {sel.get('k')} (puanlar: {sel.get('puanlar', sel)}).")
+        para(doc, f"Geliştirme parçalarında seçilen k: {sel.get('secilen_k')} (puanlar: {sel.get('rag_k_skorlari')}).")
     t = B.methods_table()
     if t:
         table(doc, *t, size=8, caption="Tablo 4.8. Telafi yöntemleri: baseline'a göre fark (test, 18 parça)")
@@ -660,7 +660,7 @@ def section6(doc):
         ("Karma etkili model neden?",
          "Her parçanın kendi zorluğu var. Parçayı rastgele etki olarak modelleyince WER'in etkisi parçalar arası farktan ayrılır."),
         ("Çalışmanın özgün katkısı nedir?",
-         "(1) Türkçe ders kayıtlarında terim düzeyinde hata yayılımını ölçen ilk sistematik çalışma; (2) THO ve HAO ölçütleri; "
+         "(1) Türkçe ders kayıtlarında terim düzeyinde hata yayılımını kontrollü enjeksiyonla ölçmesi (taramamızda benzerine rastlamadık); (2) THO ve HAO ölçütleri; "
          "(3) eşleşik terim/terim dışı kontrollü enjeksiyon (H4); (4) lisanslı, veri kartlı altın transkript ve sözlük."),
         ("Sonuçlar genellenebilir mi?",
          "Sınırlı: 2 test konuşmacısı, dar konu alanı (veri yapıları/C). Yöntem ve kod genellenebilir; bulguların genellenmesi için daha çok konuşmacı ve alan gerekir."),

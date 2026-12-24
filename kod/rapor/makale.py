@@ -88,7 +88,7 @@ def build(path):
         "(12,45 saat) ve elle hazırlanmış 1 saatlik altın transkript üzerinde Whisper large-v3 için WER %14,9 ve Terim Hata "
         "Oranı (THO) %7,1 bulunmuştur; İngilizce terimlerin hata oranı Türkçe terimlerin yaklaşık dört katıdır. Altın "
         "transkripte silme, ekleme, değiştirme, karma ve terim hataları üç seed ile kontrollü olarak eklenmiş, yayılım "
-        "konuşmacıdan bağımsız 18 test parçasında ölçülmüştür. Hatanın çıktıya aynen taşınmasını ölçen Hata Aktarım Oranı "
+        "24 parçada, telafi yöntemleri ise konuşmacıdan bağımsız 18 test parçasında ölçülmüştür. Hatanın çıktıya aynen taşınmasını ölçen Hata Aktarım Oranı "
         "(HAO) önerilmiştir. LLM'siz ekstraktif taban çizgisinde karma hata %30 WER'de gümüş ROUGE-L'yi "
         f"{fmt(ext['ortalama'] if ext else None)} düzeyine indirmiştir. Telafi için açık lisanslı materyalle "
         f"geri getirmeyle artırılmış üretim (Materyal-RAG) ve QLoRA karşılaştırılmıştır. {result_sentence}")
@@ -214,7 +214,7 @@ def build(path):
     body(doc, cite, "H1 terim dili düzeyinde desteklenmiştir. H2 desteklenmemiştir: büyük modelin kazancı en çok terimlerde "
          "görülmüştür.")
     heading(doc, "B. Enjeksiyon Kalibrasyonu", 2)
-    body(doc, cite, "Gerçekleşen WER tüm türlerde hedefe ±0,5 puan içinde oturmuştur (Şekil 2).")
+    body(doc, cite, "Silme, ekleme ve değiştirmede gerçekleşen ortalama WER hedefe 0,1 puandan yakındır. Karma türde ise hedefin altında kalır ve fark seviyeyle büyür (%30 hedefte %28,1), çünkü komşu ekleme ve silmeler hizalamada tek değiştirme sayılabilir (Şekil 2). Bu nedenle analizlerde hedef değil gerçekleşen WER kullanılır.")
     figure(doc, veri.fig("enjeksiyon_kalibrasyon.png"), "Şekil 2. Hedef ve gerçekleşen WER.", 7.5, size=8)
     heading(doc, "C. Hata Yayılımı (H3)", 2)
     if llm:
@@ -263,7 +263,7 @@ def build(path):
     ], "TABLO IX. Gerçek Terim Hataları")
     body(doc, cite, "Kalan terim hatalarının çoğu İngilizce terimin Türkçe okunuşla yazılmasıdır. Bu hatalar özet ve sorulara "
          "aynen taşındığında öğrenci terimi kaynaklarda arayamaz; örneğin \"çar veri tipi\" şeklinde bir soru yanlış bir "
-         "kavram öğretir. Ekleme hataları (tekrar, dolgu) genellikle zararsızdır; silme ve değiştirme ise bağlamı bozar.")
+         "kavram öğretir.")
     body(doc, cite, "**Eğitim teknolojisi önerileri:** ders öncesi terim listesinin ASR'ye istem olarak verilmesi [@43], hoca "
          "slaytlarının RAG kaynağı olarak kullanılması, üretilen notlarda sözlük dışı şüpheli kelimelerin vurgulanması ve "
          "soruların yayımlanmadan önce hoca onayından geçmesi.")

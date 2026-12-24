@@ -54,7 +54,7 @@ Gerçek Whisper çıktıları (small, medium, large-v3) da aynı parçalarda de�
 
 **Sızıntı önlemi:** Değiştirme sözlüğü ve S/D/I oranı yalnızca geliştirme konuşmacılarından çıkarılır. Terim bozma kuralları (Türkçe okunuş) veriden değil dil bilgisinden gelir.
 
-**Doğrulama:** Gerçekleşen WER hedefe ±0,5 puan içinde oturur (`sonuclar/enjeksiyon/gerceklesen_hata.csv`, `testler/test_enjeksiyon.py`).
+**Doğrulama:** Silme, ekleme ve değiştirmede ortalama WER hedefe 0,1 puandan yakındır; karma türde hedefin altında kalır (%30 hedefte %28,1) (`sonuclar/enjeksiyon/gerceklesen_hata.csv`, `testler/test_enjeksiyon.py`).
 
 ## 5. Ölçütler
 
