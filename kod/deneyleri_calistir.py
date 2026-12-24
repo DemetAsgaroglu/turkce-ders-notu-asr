@@ -24,6 +24,7 @@ PY = sys.executable
 RESULTS = ROOT / "sonuclar" / "deney"
 ADAPTER = "modeller/lora/r16/final"
 LOG = ROOT / "sonuclar" / "calisma_gunlugu.txt"
+QUICK = False  # --hizli: kısaltılmış yayılım koşulları ve 1 epoch qlora
 
 
 def run(*args):
@@ -48,7 +49,7 @@ def step_materyal():
 
 
 def step_yayilim():
-    run("kod/deney/calistir.py", "--yontem", "baseline", "--kume", "yayilim")
+    run("kod/deney/calistir.py", "--yontem", "baseline", "--kume", "yayilim", *(["--hizli"] if QUICK else []))
     run("kod/veri/referans_hazirla.py")
 
 
@@ -58,7 +59,7 @@ def step_hedef():
 
 def step_egitim():
     if not (ROOT / ADAPTER).exists():
-        run("kod/lora/egit.py", "--cikti", "modeller/lora/r16")
+        run("kod/lora/egit.py", "--cikti", "modeller/lora/r16", *(["--epoch", 1] if QUICK else []))
 
 
 def step_secim():
@@ -130,7 +131,10 @@ STEPS = {"materyal": step_materyal, "yayilim": step_yayilim, "hedef": step_hedef
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--adim", nargs="*", choices=list(STEPS), default=list(STEPS))
+    parser.add_argument("--hizli", action="store_true", help="kısaltılmış final düzeni (bkz. docs/deney_tasarimi.md)")
     args = parser.parse_args()
+    global QUICK
+    QUICK = args.hizli
     LOG.parent.mkdir(parents=True, exist_ok=True)
     for name in args.adim:
         print(f"===== {name} =====", flush=True)

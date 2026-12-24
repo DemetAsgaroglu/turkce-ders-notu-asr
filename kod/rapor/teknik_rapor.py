@@ -441,6 +441,8 @@ def section4(doc):
         ["H4", "Terim vs. eşleşik terim dışı hata", "Kalite kaybı farkı", "Wilcoxon + Holm"],
         ["H5", "Telafi yöntemi", "Baseline'a göre fark", "Wilcoxon + Holm, bootstrap GA"],
     ], caption="Tablo 4.1. Hipotezler ve testler")
+    if veri.quick_mode():
+        note_box(doc, "Hızlı final düzeni:", veri.QUICK_NOTE, color="FDECEA")
     doc.add_heading("4.2 Eğitim, geliştirme ve test ayrımı", 2)
     table(doc, ["Küme", "Konuşmacı", "Kullanım"], [
         ["LoRA eğitim", "Murat Özalp (altın video hariç)", "163 parça × 3 görünüm"],

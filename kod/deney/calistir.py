@@ -29,16 +29,27 @@ TELAFI_CONDITIONS = (
     + [("karma", lv) for lv in (0.1, 0.2, 0.3)] + [("terim", lv) for lv in (0.5, 1.0)]
 )
 ABLATION_CONDITIONS = [("asr_large-v3", None, None), ("karma", 0.2, 42), ("terim", 1.0, 42)]
+# hızlı final: tek hata türlü koşullar (silme, ekleme, değiştirme) yalnızca seed 42 ve wer %10/20/30.
+# karma, terim ve terim dışı koşullar (h3/h4'ün asıl testleri) 3 seed ve tüm seviyelerle kalır
+QUICK_SINGLE_TYPES = ("silme", "ekleme", "degistirme")
+QUICK_LEVELS = (0.1, 0.2, 0.3)
+QUICK_SEED = 42
 
 
 def row_id(row):
     return f"{row['parca']}|{row['kosul']}|{row['seviye']}|{row['seed']}"
 
 
-def select_rows(kume):
+def quick_keep(row):
+    if row["kosul"] not in QUICK_SINGLE_TYPES:
+        return True
+    return int(row["seed"]) == QUICK_SEED and any(abs(float(row["seviye"]) - lv) < 1e-9 for lv in QUICK_LEVELS)
+
+
+def select_rows(kume, quick=False):
     rows = [json.loads(line) for line in CONDITIONS.read_text(encoding="utf-8").splitlines()]
     if kume == "yayilim":
-        return rows
+        return [r for r in rows if quick_keep(r)] if quick else rows
     if kume in ("secim", "telafi"):
         split = "gelistirme" if kume == "secim" else "test"
         wanted = set(TELAFI_CONDITIONS)
@@ -69,6 +80,7 @@ def main():
     parser.add_argument("--adaptor", default=None)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--ad", default=None, help="çıktı dosyası adı (varsayılan: yontem_kume)")
+    parser.add_argument("--hizli", action="store_true", help="yayilim kümesinde kısaltılmış koşul seti")
     args = parser.parse_args()
 
     name = args.ad or f"{args.yontem}_{args.kume}"
@@ -78,7 +90,7 @@ def main():
     if output.exists():
         done = {json.loads(line)["id"] for line in output.read_text(encoding="utf-8").splitlines() if line.strip()}
 
-    rows = [r for r in select_rows(args.kume) if row_id(r) not in done]
+    rows = [r for r in select_rows(args.kume, args.hizli) if row_id(r) not in done]
     print(f"{name}: {len(rows)} koşul kaldı ({len(done)} tamam)")
     if not rows:
         return

@@ -149,3 +149,16 @@ def references():
         if len(cells) >= 4 and cells[0].isdigit():
             refs.append((int(cells[0]), cells[1], cells[2]))
     return refs
+
+
+QUICK_NOTE = ("Hesaplama süresi nedeniyle LLM deneylerinde tek hata türlü koşullar (silme, ekleme, değiştirme) tek seed "
+              "(42) ve üç seviyeyle (WER %10, %20, %30), karma, terim ve terim dışı koşullar ise üç seed ve tüm seviyelerle "
+              "çalıştırılmıştır; QLoRA 1 epoch eğitilmiştir.")
+
+
+def quick_mode():
+    """baseline yayılım çıktısında seed 13 ile silme koşulu yoksa deney hızlı düzende çalıştırılmıştır."""
+    rows = experiment_rows("baseline_yayilim")
+    if not rows:
+        return False
+    return not any(r["kosul"] == "silme" and str(r["seed"]) == "13" for r in rows)

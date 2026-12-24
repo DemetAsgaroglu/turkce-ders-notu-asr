@@ -200,7 +200,8 @@ def build(path):
          "(2000 tekrar) [@37] ile, eşleştirilmiş karşılaştırmalar Wilcoxon işaretli sıralar testi [@35] ve Holm düzeltmesi [@36] "
          "ile yapılır [@38], [@39]. H3 için Spearman ρ ve parça rastgele etkili karma model kullanılır. RAG'in k değeri yalnızca "
          "geliştirme parçalarında, LoRA checkpoint'i yalnızca NEÜ doğrulama kaybıyla seçilir; test kümesi seçimde kullanılmaz. "
-         "Deneyler NVIDIA RTX 4060 (8 GB) üzerinde yürütülmüştür.")
+         "Deneyler NVIDIA GPU üzerinde (RTX 4060 ve/veya bulut T4) yürütülmüştür." +
+         (" " + veri.QUICK_NOTE if veri.quick_mode() else ""))
 
     heading(doc, "VII. Bulgular")
     heading(doc, "A. ASR, H1 ve H2", 2)
@@ -276,7 +277,9 @@ def build(path):
     heading(doc, "X. Sınırlılıklar")
     body(doc, cite, "Altın transkript 1 saattir ve tek yorumcu tarafından hazırlanmıştır. Test kümesi 3 video ve 2 konuşmacıdır. "
          "Gümüş referans mutlak kaliteyi ölçmez; insan referans özetleri hazırlanma sürecindedir ve doğrulanmadan "
-         "kullanılmamıştır. Gerçek slaytlar bulunamamıştır. QLoRA hedefleri öz-damıtmadır.")
+         "kullanılmamıştır. Gerçek slaytlar bulunamamıştır. QLoRA hedefleri öz-damıtmadır." +
+         (" Tek hata türlü koşullar tek seed ile çalıştırıldığından bu eğrilerde seed belirsizliği ölçülmemiştir."
+          if veri.quick_mode() else ""))
 
     heading(doc, "XI. Sonuç ve Gelecek Çalışmalar")
     body(doc, cite, "Türkçe ders kayıtlarında ASR hatasının ders notuna yayılımını terim düzeyinde ölçen, seed'li ve konuşmacıdan "
