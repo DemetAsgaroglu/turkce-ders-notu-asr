@@ -9,6 +9,7 @@ import csv
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -18,7 +19,7 @@ OUTPUT = ROOT / "veri" / "materyal"
 
 # (site, sayfa başlığı, konu) - konular video başlıklarından gelir
 PAGES = [
-    ("tr.wikipedia.org", "İşaretçi (programlama)", "C işaretçiler"),
+    ("tr.wikipedia.org", "İşaretçi (bilgisayar programlama)", "C işaretçiler"),
     ("tr.wikipedia.org", "Dizi (veri yapısı)", "C diziler"),
     ("tr.wikipedia.org", "Kabarcık sıralaması", "bubble sort"),
     ("tr.wikipedia.org", "C (programlama dili)", "C programlama"),
@@ -26,24 +27,48 @@ PAGES = [
     ("tr.wikipedia.org", "Yığın (veri yapısı)", "yığın"),
     ("tr.wikipedia.org", "Kuyruk (veri yapısı)", "kuyruk"),
     ("tr.wikipedia.org", "Nesne yönelimli programlama", "nesne tabanlı programlama"),
-    ("tr.wikipedia.org", "Python (programlama dili)", "Python"),
+    ("tr.wikipedia.org", "Python Programlama Dili", "Python"),
     ("tr.wikipedia.org", "Küme (matematik)", "set veri türü"),
     ("tr.wikipedia.org", "Veri yapısı", "veri yapıları"),
     ("tr.wikipedia.org", "Altyordam", "fonksiyonlar"),
     ("tr.wikibooks.org", "C Programlama Dili", "C programlama"),
     ("tr.wikibooks.org", "Python", "Python"),
 ]
+# altın videoların doğrudan konuları; bunlardan biri inmezse rag adil ölçülemez, betik hata verir
+REQUIRED = {"C işaretçiler", "C diziler", "bubble sort", "Python"}
+RETRIES = 6
+WAIT = 3  # istekler arası saniye; vikipedi hızlı istekleri 429 ile reddeder
 LICENSE = "CC BY-SA 4.0"
 USER_AGENT = "ders-notu-asr-arastirma/1.0 (akademik proje)"
 
 
-def fetch_extract(site, title):
-    params = {"action": "query", "prop": "extracts", "explaintext": 1, "redirects": 1,
-              "titles": title, "format": "json"}
-    url = f"https://{site}/w/api.php?" + urllib.parse.urlencode(params)
+def api(site, params):
+    url = f"https://{site}/w/api.php?" + urllib.parse.urlencode({**params, "action": "query", "format": "json"})
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        pages = json.load(response)["query"]["pages"]
+    for attempt in range(RETRIES):
+        time.sleep(WAIT)
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)["query"]
+        except urllib.error.HTTPError as error:
+            if error.code != 429 and error.code < 500 or attempt == RETRIES - 1:
+                raise
+            wait = error.headers.get("Retry-After") if error.headers else None
+            time.sleep(int(wait) if wait and wait.isdigit() else 10 * 2 ** attempt)
+        except urllib.error.URLError:
+            if attempt == RETRIES - 1:
+                raise
+            time.sleep(10)
+
+
+def subpages(site, title):
+    """vikikitap kitaplarının içeriği alt sayfalardadır (Kitap/Bölüm)."""
+    found = api(site, {"list": "allpages", "apprefix": title + "/", "aplimit": 50})
+    return [p["title"] for p in found["allpages"]]
+
+
+def fetch_extract(site, title):
+    pages = api(site, {"prop": "extracts", "explaintext": 1, "redirects": 1, "titles": title})["pages"]
     page = next(iter(pages.values()))
     return page.get("title", title), page.get("extract", ""), page.get("pageid")
 
@@ -51,7 +76,15 @@ def fetch_extract(site, title):
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     rows = []
+    pages = []
     for site, title, topic in PAGES:
+        pages.append((site, title, topic))
+        if "wikibooks" in site:
+            try:
+                pages += [(site, sub, topic) for sub in subpages(site, title)]
+            except Exception as error:
+                print(f"alt sayfalar alınamadı: {title}: {error}")
+    for site, title, topic in pages:
         try:
             real_title, text, page_id = fetch_extract(site, title)
         except Exception as error:  # ağ hatası tüm indirmeyi durdurmasın
@@ -67,7 +100,11 @@ def main():
                      "lisans": LICENSE, "kelime": len(text.split()),
                      "indirme_tarihi": time.strftime("%Y-%m-%d")})
         print(f"{name}: {len(text.split())} kelime")
-        time.sleep(1)
+    missing = REQUIRED - {r["konu"] for r in rows}
+    if missing:
+        for path in OUTPUT.glob("*.txt"):  # yarım materyalle deney yapılmasın, sonraki çalıştırma baştan indirsin
+            path.unlink()
+        raise SystemExit(f"zorunlu konular indirilemedi: {sorted(missing)}")
     with open(OUTPUT / "materyal_listesi.csv", "w", encoding="utf-8-sig", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
         writer.writeheader()
