@@ -218,6 +218,14 @@ def main():
         for metric in args.olcut:
             print(propagation_figure(args.girdi, metric))
             print(h4_figure(args.girdi, metric))
+        comparison = ROOT / "sonuclar" / "istatistik" / args.girdi / "karsilastirma.csv"
+        if comparison.exists():
+            conditions = [(("asr_large-v3", None), "Whisper large-v3"), (("karma", 0.1), "Karma %10"),
+                          (("karma", 0.2), "Karma %20"), (("karma", 0.3), "Karma %30"), (("terim", 0.5), "Terim %50"),
+                          (("terim", 1.0), "Terim %100")]
+            for metric in ("gumus_chrf", "gumus_terim_koruma"):
+                if metric in args.olcut:
+                    print(comparison_figure(args.girdi, metric, conditions))
 
 
 if __name__ == "__main__":

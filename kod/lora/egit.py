@@ -101,7 +101,7 @@ def main():
     training = TrainingArguments(
         output_dir=str(output_dir), per_device_train_batch_size=1, per_device_eval_batch_size=1,
         gradient_accumulation_steps=args.birikim, num_train_epochs=args.epoch, learning_rate=args.lr,
-        lr_scheduler_type="cosine", warmup_ratio=0.05, weight_decay=0.0, fp16=True, logging_steps=5,
+        lr_scheduler_type="cosine", warmup_steps=0.05, weight_decay=0.0, fp16=True, logging_steps=5,
         eval_strategy="steps", eval_steps=20, save_strategy="steps", save_steps=20, save_total_limit=3,
         load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False,
         gradient_checkpointing=True, optim="paged_adamw_8bit", report_to=[], seed=args.seed,
