@@ -87,6 +87,14 @@ def main():
     output = OUTPUT_DIR / f"{name}.jsonl"
     output.parent.mkdir(parents=True, exist_ok=True)
     done = set()
+    settings = {"k": args.k, "getirici": args.getirici, "baglam": args.baglam} \
+        if args.yontem in ("rag", "rag_lora") else {}
+    if output.exists():
+        first = output.read_text(encoding="utf-8").split("\n", 1)[0].strip()
+        if first and json.loads(first).get("ayar", {}) != settings:
+            # farklı ayarla üretilmiş satırlar bu deneye karışmasın
+            output.replace(output.with_name(output.name + ".eski"))
+            print(f"{name}: ayar değişmiş, eski çıktı ayrıldı")
     if output.exists():
         done = {json.loads(line)["id"] for line in output.read_text(encoding="utf-8").splitlines() if line.strip()}
 
@@ -125,8 +133,7 @@ def main():
             for r, s, q, src, h in zip(batch, summaries, questions, sources, hints):
                 record = {"id": row_id(r), **{k: r[k] for k in ("parca", "ayrim", "kanal", "kosul", "seviye",
                                                                    "seed", "wer", "tho")},
-                          "yontem": args.yontem, "ayar": {"k": args.k, "getirici": args.getirici,
-                                                          "baglam": args.baglam} if uses_rag else {},
+                          "yontem": args.yontem, "ayar": settings,
                           **llm.describe(), "ozet": s, "sorular": q, "getirilen": src, "terim_ipucu": h,
                           "sure_sn": elapsed}
                 file.write(json.dumps(record, ensure_ascii=False) + "\n")

@@ -2,6 +2,7 @@
 # isteğe bağlı olarak qlora adaptörü yüklenir
 # metin internete gönderilmez; model ilk çalıştırmada huggingface'ten iner
 
+import gc
 import os
 
 LLM_MODEL = os.environ.get("LLM_MODEL", "Qwen/Qwen3-4B")
@@ -40,15 +41,31 @@ class LocalLLM:
     def generate(self, prompts):
         outputs = []
         for start in range(0, len(prompts), self.batch_size):
-            batch = [self._format(p) for p in prompts[start:start + self.batch_size]]
-            inputs = self.tokenizer(batch, return_tensors="pt", padding=True).to(self.model.device)
-            with self.torch.no_grad():
-                generated = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False,
-                                                pad_token_id=self.tokenizer.pad_token_id)
-            for row in generated[:, inputs["input_ids"].shape[1]:]:
-                text = self.tokenizer.decode(row, skip_special_tokens=True)
-                outputs.append(text.replace("<think>", "").replace("</think>", "").strip())
+            outputs += self._generate_batch([self._format(p) for p in prompts[start:start + self.batch_size]])
         return outputs
+
+    # uzun istemlerde (rag) bellek yetmezse grup ikiye bölünüp yeniden denenir
+    def _generate_batch(self, batch):
+        try:
+            return self._run(batch)
+        except self.torch.cuda.OutOfMemoryError:
+            if len(batch) == 1:
+                raise
+        # except bloğunun dışında: hata nesnesi bırakılmadan bellek boşalmaz
+        gc.collect()
+        self.torch.cuda.empty_cache()
+        half = len(batch) // 2
+        print(f"bellek yetmedi, grup bölündü: {len(batch)} -> {half}", flush=True)
+        return self._generate_batch(batch[:half]) + self._generate_batch(batch[half:])
+
+    def _run(self, batch):
+        inputs = self.tokenizer(batch, return_tensors="pt", padding=True).to(self.model.device)
+        with self.torch.no_grad():
+            generated = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False,
+                                            pad_token_id=self.tokenizer.pad_token_id)
+        texts = [self.tokenizer.decode(row, skip_special_tokens=True)
+                 for row in generated[:, inputs["input_ids"].shape[1]:]]
+        return [t.replace("<think>", "").replace("</think>", "").strip() for t in texts]
 
     def describe(self):
         return {"llm": self.model_name, "adaptor": self.adapter, "max_new_tokens": self.max_new_tokens,

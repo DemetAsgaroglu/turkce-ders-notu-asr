@@ -66,15 +66,17 @@ def score(candidate, reference_summary, reference_questions, terms, prefix):
 
 def add_bertscore(rows, outputs, references, prefix):
     from bert_score import score as bert
-    pairs = [(o["ozet"], references[o["parca"]]) for o in outputs if o["parca"] in references]
-    if not pairs:
+    targets = [(row, o["ozet"].strip(), references[o["parca"]].strip())
+               for row, o in zip(rows, outputs) if o["parca"] in references]
+    filled = [t for t in targets if t[1] and t[2]]
+    for row, _, _ in targets:  # boş özetin benzerliği 0'dır; kütüphane boş metinde hata verir
+        row[f"{prefix}_bertscore"] = 0.0
+    if not filled:
         return
-    _, _, f1 = bert([p[0] for p in pairs], [p[1] for p in pairs], lang="tr", rescale_with_baseline=False,
+    _, _, f1 = bert([t[1] for t in filled], [t[2] for t in filled], lang="tr", rescale_with_baseline=False,
                     batch_size=16)
-    values = iter(f1.tolist())
-    for row, output in zip(rows, outputs):
-        if output["parca"] in references:
-            row[f"{prefix}_bertscore"] = next(values)
+    for (row, _, _), value in zip(filled, f1.tolist()):
+        row[f"{prefix}_bertscore"] = value
 
 
 def main():

@@ -78,7 +78,9 @@ def step_secim():
 
 def chosen_k():
     path = ROOT / "sonuclar" / "secim.json"
-    return json.loads(path.read_text(encoding="utf-8"))["secilen_k"] if path.exists() else 3
+    if not path.exists():
+        raise SystemExit("k henüz geliştirme kümesinde seçilmedi, önce --adim secim çalıştırılmalı")
+    return json.loads(path.read_text(encoding="utf-8"))["secilen_k"]
 
 
 def step_telafi():
