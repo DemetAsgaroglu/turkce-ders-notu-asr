@@ -4,7 +4,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN
-from pptx.util import Emu, Inches, Pt
+from pptx.util import Inches, Pt
 
 import bulgular as B
 import veri
@@ -110,7 +110,6 @@ def notes(slide, text):
 def build(path):
     prs = Presentation()
     prs.slide_width, prs.slide_height = W, H
-    llm, methods = veri.llm_done(), veri.methods_done()
 
     s = prs.slides.add_slide(prs.slide_layouts[6])
     bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, W, H)
@@ -138,9 +137,9 @@ def build(path):
 
     s = base(prs, "Özgün katkılar", "Katkı")
     for i, (t, b, c) in enumerate([
-        ("Kontrollü enjeksiyon", ["6 hata türü × 5 seviye × 3 seed", "Eşleşik terim / terim dışı kontrol (H4)"], ORANGE),
+        ("Kontrollü enjeksiyon", ["6 hata türü, farklı seviyeler, seed'li", "Eşleşik terim / terim dışı kontrol (H4)"], ORANGE),
         ("Yeni ölçütler", ["THO: terim hata oranı", "HAO: hatanın çıktıya aktarım oranı"], BLUE),
-        ("Telafi", ["Materyal-RAG (açık lisanslı)", "QLoRA öz-damıtma, RAG+QLoRA"], GREEN),
+        ("Telafi testi", ["Materyal-RAG ve QLoRA", "RAG'in dersten sapmasının ölçümü"], GREEN),
         ("Veri katkısı", ["1 saat altın transkript", "93 terimlik sözlük, veri kartı"], BLUE)]):
         card(s, Inches(0.6 + i * 3.1), Inches(2.0), Inches(2.9), Inches(3.2), t, b, c, size=15)
     notes(s, "Türkçe ders kayıtlarında terim düzeyinde yayılımı ölçen bir çalışmaya literatür taramamızda rastlamadık.")
@@ -171,18 +170,19 @@ def build(path):
     card(s, Inches(0.6), Inches(1.8), Inches(5.9), Inches(4.6), "Materyal-RAG", [
         "Gerçek slayt bulunamadı → Slayt-RAG denmedi", "Vikipedi/Vikikitap, CC BY-SA 4.0",
         "Pasaj 120 kelime, 30 örtüşme", "multilingual-e5-base + kosinüs (ablation: BM25)",
-        "+ ön sözlük terim ipuçları", "k yalnızca geliştirmede seçilir"], ORANGE, size=15)
+        "+ ön sözlük terim ipuçları", "35 sayfa; k=5 yalnızca geliştirmede seçildi"], ORANGE, size=15)
     card(s, Inches(6.8), Inches(1.8), Inches(5.9), Inches(4.6), "QLoRA (Qwen3-4B, 4-bit NF4)", [
         "W' = W₀ + (α/r)·B·A,  r=16, α=32", "Öz-damıtma: hedef = ham girdi çıktısı",
-        "Girdi: ham, karma %10, terim %50", "163 parça / 489 örnek; doğrulama NEÜ",
-        "lr 2e-4, birikim 16, erken durdurma", "8 GB VRAM'e sığar"], GREEN, size=15)
+        "Girdi: ham, karma %10, terim %50", "903 geçerli örnek; doğrulama NEÜ",
+        "lr 2e-4, birikim 16, 1 epoch", "8 GB VRAM'e sığar"], GREEN, size=15)
 
     s = base(prs, "Deney tasarımı ve istatistik", "Titizlik")
     picture(s, veri.fig("deney_akisi.png"), Inches(0.6), Inches(1.6), w=Inches(12.1))
     text_box(s, Inches(0.6), Inches(4.4), Inches(12), Inches(3), [
         "• 24 parça (18 test); güç: n=18'de MDE d_z = 0,70 (vizede 1,16)",
         "• Ölçütler: ROUGE-L, chrF++, BERTScore, terim koruma, HAO, soru geçerliliği",
-        "• Bootstrap %95 GA · Wilcoxon + Holm · Spearman + karma etkili model"], 18)
+        "• Bootstrap %95 GA · Wilcoxon + Holm · Spearman + karma etkili model",
+        "• Süre nedeniyle: silme/ekleme/değiştirme 1 seed; karma ve terim koşulları 3 seed"], 18)
 
     s = base(prs, "ASR sonuçları, H1 ve H2", "Bulgular")
     t = B.asr_table()
@@ -193,46 +193,50 @@ def build(path):
         "• H2 ✘: THO %47 iyileşti, WER %25,7 → büyük model en çok terimlerde kazanıyor",
         "• large-v3: 1 saatlik ders ≈ 6 dakikada yazıya dökülür (RTF 0,096)"], 18)
 
-    s = base(prs, "Hata yayılımı eğrileri (H3)", "Bulgular")
-    if llm:
-        picture(s, veri.fig("baseline_yayilim_yayilim_gumus_rougeL.png"), Inches(0.6), Inches(1.6), h=Inches(5.6))
-        picture(s, veri.fig("ekstraktif_yayilim_yayilim_gumus_rougeL.png"), Inches(6.9), Inches(1.6), h=Inches(5.6))
-    else:
-        picture(s, veri.fig("ekstraktif_yayilim_yayilim_gumus_rougeL.png"), Inches(0.6), Inches(1.6), h=Inches(5.6))
-        card(s, Inches(8.4), Inches(1.8), Inches(4.3), Inches(4.8), "LLM'siz taban (gerçek)", [
-            "Değiştirme: ROUGE-L ≈ 1 − WER", "Karma %30: " + fmt_val("karma", 0.3),
-            "Spearman ρ < 0, p < 0,001", "", "Qwen3-4B eğrisi: GPU deneyi bekliyor"], ORANGE, PEND, size=15)
+    s = base(prs, "Hata arttıkça kalite düşüyor (H3 ✔)", "Bulgular")
+    picture(s, veri.fig("baseline_yayilim_yayilim_gumus_chrf.png"), Inches(0.6), Inches(1.6), h=Inches(5.3))
+    card(s, Inches(9.3), Inches(1.8), Inches(3.6), Inches(4.8), "Ne görüyoruz?", [
+        f"%5 hatada {B.prop('gumus_chrf', 'karma', 0.05)}, %30'da {B.prop('gumus_chrf', 'karma', 0.3)} (karma)",
+        "Kaybın çoğu ilk hatalarda", "Temiz nokta çıkarılınca da eğim anlamlı (p < 0,001)",
+        "Gerçek Whisper, yapay eğrinin biraz altında"], BLUE, size=15)
+    notes(s, "Temiz girdideki 1 değeri tanım gereğidir: referans modelin kendi temiz çıktısıdır. İlk düşüşün bir bölümü "
+             "kalite kaybı değil, modelin başka ama geçerli bir ifade seçmesidir.")
 
-    s = base(prs, "Terim hataları (H4)", "Bulgular")
-    if llm:
-        picture(s, veri.fig("baseline_yayilim_h4_gumus_rougeL.png"), Inches(0.6), Inches(1.6), h=Inches(5.6))
-        t = B.h4_table("baseline_yayilim", "gumus_rougeL")
-        if t:
-            grid(s, ["Seviye", "Fark", "Holm p"], [[r[0], r[2], r[6]] for r in t[1]], Inches(8.3), Inches(1.9), Inches(4.4), 13)
-    else:
-        picture(s, veri.fig("ekstraktif_yayilim_h4_gumus_rougeL.png"), Inches(0.6), Inches(1.6), h=Inches(5.6))
-        card(s, Inches(8.4), Inches(1.8), Inches(4.3), Inches(4.8), "Yorum", [
-            "Ekstraktif yöntem metni kopyalar → terim ve terim dışı eşit taşınır",
-            "Fark anlamlı değil (Holm p > 0,05)", "Asıl test LLM ile: bekliyor"], ORANGE, PEND, size=15)
+    s = base(prs, "Terim hataları daha zararlı (H4 ✔)", "Bulgular")
+    picture(s, veri.fig("baseline_yayilim_h4_gumus_chrf.png"), Inches(0.6), Inches(1.6), h=Inches(5.0))
+    t = B.h4_table("baseline_yayilim", "gumus_chrf")
+    grid(s, ["Bozulan terim", "Ek kayıp", "Holm p"], [[r[0], r[2], r[6]] for r in t[1]], Inches(8.2), Inches(1.9), Inches(4.6), 14)
+    real = B.repair("gercek_whisper")
+    text_box(s, Inches(8.2), Inches(4.2), Inches(4.6), Inches(2.8), [
+        "• Aynı sayıda kelime bozuldu, tek fark terim olması",
+        f"• Whisper'ın kaybettiği {real[0]} terimden yalnızca {real[1]}'ü çıktıda düzeldi"], 16)
+    notes(s, "ROUGE-L, BERTScore ve soru benzerliği de aynı yönde. Test kümesinde %50 ve üzeri seviyelerde sonuç korunuyor.")
 
-    s = base(prs, "Telafi yöntemleri karşılaştırması (H5)", "Bulgular")
-    if methods:
-        t = B.methods_table(metrics=("gumus_chrf", "gumus_terim_koruma"))
-        grid(s, ["Yöntem", "Koşul", "Ölçüt", "Fark", "%95 GA", "Holm p"],
-             [[r[0], r[1], r[2], r[6], r[7], r[8]] for r in t[1]], Inches(0.6), Inches(1.7), Inches(12.1), 12, 12)
-    else:
-        card(s, Inches(0.6), Inches(1.8), Inches(12.1), Inches(4.5), "GPU deneyi bekliyor", [
-            "Baseline · Materyal-RAG · QLoRA · RAG+QLoRA (18 test parçası, karma %10/%20, terim %50, gerçek large-v3)",
-            "Çalıştır: python kod/deneyleri_calistir.py  →  python kod/rapor/belge_uret.py --masaustu",
-            "Beklenen iyileşme çıkmazsa gerçek sonuç raporlanacak"], ORANGE, PEND, size=16)
+    s = base(prs, "Telafi yöntemleri iyileşme sağlamadı (H5 ✘)", "Bulgular")
+    t = B.planned_table("gumus_chrf")
+    grid(s, t[0], t[1], Inches(0.6), Inches(1.8), Inches(7.6), 14)
+    text_box(s, Inches(0.6), Inches(6.0), Inches(7.6), Inches(0.8),
+             ["Gümüş chrF++, 18 test parçası. * baseline'dan anlamlı farklı (Holm p < 0,05)"], 12, MUTED)
+    card(s, Inches(8.6), Inches(1.8), Inches(4.2), Inches(4.6), "Yorum", [
+        "QLoRA: gürültülü koşullarda anlamlı fark yok", "RAG: daha düşük",
+        "Ama referans baseline'ın kendi çıktısı, yani onu kayırıyor", "Düşüş gerçek mi? → sonraki slayt"], ORANGE, size=16)
+
+    s = base(prs, "RAG özetleri dersten uzaklaştırdı", "Bulgular")
+    picture(s, veri.fig("sadakat.png"), Inches(0.6), Inches(1.6), w=Inches(8.0))
+    card(s, Inches(8.9), Inches(1.8), Inches(4.0), Inches(3.6), "Referanstan bağımsız ölçüm", [
+        "Derste geçen kelime oranı 9–15 puan azaldı", "Derste geçmeyen terim: %5–11 → %22–32",
+        "Sonradan eklendi (keşifsel)"], ORANGE, size=16)
+    text_box(s, Inches(0.6), Inches(5.6), Inches(12.2), Inches(1.4), [
+        "• Örnek: işaretçi dersinin RAG özeti “Dizi, bellekte ardışık gözeneklerin toplamına denir” diye başlıyor",
+        "• Neden: getirilen ansiklopedi metni düzgün, ders konuşması dağınık; 4B model kolay olanı özetliyor"], 17)
 
     s = base(prs, "Hata analizi ve eğitim teknolojisi önerileri", "Tartışma")
     grid(s, ["Referans", "Whisper", "Tür"], [["char", "çar", "Türkçe okunuş"], ["discard", "diskart", "Türkçe okunuş"],
-         ["ampersand", "ampercent", "ses benzerliği"], ["printf", "pirin", "ses benzerliği"], ["ram'de", "rende", "terim + ek"]],
+         ["ampersand", "ampercent", "ses benzerliği"], ["printf", "pirin", "ses benzerliği"], ["float", "flow out", "ses benzerliği"]],
          Inches(0.6), Inches(1.8), Inches(5.6), 15)
     text_box(s, Inches(6.7), Inches(1.8), Inches(6), Inches(5), [
-        "• Terim listesini Whisper'a istem olarak ver", "• Hoca slaytlarını RAG kaynağı yap",
-        "• Sözlük dışı şüpheli kelimeleri vurgula", "• Soruları yayın öncesi hoca onaylasın",
+        "• Terim listesini Whisper'a istem olarak ver", "• RAG gerekiyorsa genel metin değil, dersin slaytları",
+        "• Notta derste geçmeyen terimleri işaretle", "• Soruları yayın öncesi hoca onaylasın",
         "• small: hızlı taslak · large-v3: nihai not"], 18)
 
     s = base(prs, "Sınırlılıklar", "Dürüstlük")
@@ -241,18 +245,15 @@ def build(path):
         "• Test: 3 video, 2 konuşmacı, dar konu alanı",
         "• Gümüş referans değişimi ölçer; insan referansları doğrulama bekliyor (otomatik doğrulanmadı)",
         "• Gerçek slayt yok → Materyal-RAG, Slayt-RAG değil",
-        "• QLoRA öz-damıtma: Whisper hatasını düzeltmeyi öğretmez",
+        "• QLoRA öz-damıtma: Whisper hatasını düzeltmeyi öğretmez; 1 epoch",
+        "• Sadakat ölçütleri sonradan eklendi (keşifsel)",
         "• Yapay hata akustik bağlamı taşımaz → gerçek Whisper çıktıları da raporlandı"], 20)
 
     s = base(prs, "Sonuç ve gelecek çalışmalar", "Kapanış")
     text_box(s, Inches(0.6), Inches(1.8), Inches(12), Inches(5), [
-        "• Seed'li, konuşmacıdan bağımsız, tekrarlanabilir yayılım deneyi",
-        "• THO ve HAO ile terim düzeyinde ölçüm",
-        "• Gelecek: gerçek Slayt-RAG, Whisper terim istemi, çok yorumculu altın veri, insan değerlendirmesi",
+        "• Terim hataları, eşit sayıda diğer hatadan daha fazla zarar veriyor",
+        "• Genel materyalle RAG özetleri dersten uzaklaştırdı; QLoRA fark yaratmadı",
+        "• Sonuç: telafi genel hataya değil terimlere odaklanmalı, RAG'de sadakat ayrıca ölçülmeli",
+        "• Gelecek: Whisper'a terim istemi, dersin kendi slaytlarıyla Slayt-RAG, insan referansları",
         "", "github.com/DemetAsgaroglu/turkce-ders-notu-asr  ·  Teşekkürler"], 20)
     prs.save(path)
-
-
-def fmt_val(kosul, level):
-    r = veri.propagation_value("ekstraktif_yayilim", "gumus_rougeL", kosul, level)
-    return f"{float(r['ortalama']):.3f}".replace(".", ",") if r else "–"

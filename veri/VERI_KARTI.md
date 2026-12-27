@@ -17,8 +17,8 @@ Derlem, Türkçe teknik ders kayıtlarında otomatik konuşma tanıma (ASR) hata
 | Terim sözlüğü | `veri/sozluk/terimler.csv` | 93 terim (63 İngilizce, 30 Türkçe) | Proje yazarı | Tamam |
 | Hata enjeksiyonu koşulları | `veri/enjeksiyon/kosullar.jsonl` | 24 parça × 88 koşul = 2112 metin | Otomatik, seed'li (`kod/enjeksiyon/`) | Tamam |
 | Referans özet ve sorular | `veri/referans_ozet/referanslar.tsv` | 24 parça | İnsan tarafından yazılacak/doğrulanacak | **Bekliyor**, doğrulanmış satır yok |
-| Açık lisanslı ders materyali (RAG) | `veri/materyal/` | Vikipedi/Vikikitap sayfaları | Otomatik indirme | Bilgisayarda indirilecek |
-| LoRA eğitim girdileri | `veri/lora/girdiler.jsonl` | Eğitim 163 parça × 3 görünüm, doğrulama 40 × 3 | Otomatik | Tamam (hedefler GPU'da üretilecek) |
+| Açık lisanslı ders materyali (RAG) | `veri/materyal/` | Vikipedi/Vikikitap sayfaları | Otomatik indirme | 35 sayfa, yaklaşık 17.500 kelime; depoda tutulmaz, betikle indirilir |
+| LoRA eğitim girdileri | `veri/lora/girdiler.jsonl` | Eğitim 163 parça × 3 görünüm, doğrulama 40 × 3 | Otomatik | Tamam (hedefler `kod/lora/hedef_uret.py` ile üretilir) |
 
 ### Terim sözlüğünün kaynağı
 
@@ -52,6 +52,7 @@ Bir konuşmacı iki kümede birden yer almaz; bu durum `testler/test_ayrim.py` i
 ## 5. Bilinen sınırlılıklar ve yanlılıklar
 
 - Altın transkript 1 saattir ve tek kişi tarafından hazırlanmıştır. Yorumcular arası uyum ölçülmemiştir.
+- Altın transkriptte az sayıda düzeltilmemiş yazım hatası vardır (örneğin "Elaman"); bunlar WER'i bir miktar yükseltebilir.
 - Konu alanı dardır: veri yapıları ve C/Python programlama. Test kümesinde 2 konuşmacı ve 3 altın video vardır. Bulgular başka alanlara ve konuşmacılara genellenirken dikkatli olunmalıdır.
 - Konuşmacıların hepsi erkektir ve kayıt ortamları farklıdır (sınıf, çevrim içi ders, ekran kaydı).
 - NEÜ kaydı dinlenerek de güvenilir biçimde yazılamadığı için altın transkripte alınmamıştır.

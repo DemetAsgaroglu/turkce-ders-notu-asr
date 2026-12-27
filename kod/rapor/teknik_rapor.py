@@ -8,7 +8,7 @@ from docx.shared import Pt
 
 import bulgular as B
 import veri
-from docx_araclari import (bullets, code, figure, fmt, formula, new_document, note_box, numbered, para, pending,
+from docx_araclari import (bullets, code, figure, fmt, formula, new_document, note_box, para,
                            table)
 
 QUESTIONS = ["Sistemde önceden ne vardı?", "Hangi eksiklik tespit edildi?", "Sisteme ne ekledik?",
@@ -19,10 +19,8 @@ QUESTIONS = ["Sistemde önceden ne vardı?", "Hangi eksiklik tespit edildi?", "S
 
 
 def developments():
-    llm = veri.llm_done()
     methods = veri.methods_done()
     sel = veri.selection()
-    hist = veri.lora_history()
     pending_text = "GPU deneyi henüz çalıştırılmadı; `python kod/deneyleri_calistir.py` sonrası bu belge yeniden üretilince doldurulur."
     return [
         ("Parçalama ve örneklem büyüklüğünün yeniden belirlenmesi", [
@@ -83,7 +81,7 @@ def developments():
             "Yeni: `kod/uretim/istemler.py`, `kod/uretim/llm.py`, `kod/deney/olcutler.py`.",
             "Açgözlü çözme (do_sample=False), en çok 400 yeni token, `enable_thinking=False`.",
             "Birim testleri ve vize çıktılarıyla elle karşılaştırma.",
-            ("Soru geçerliliği sonuçları Bölüm 4.5'te." if llm else pending_text),
+            ("Soru çıktılarının geçerlilik oranı vizede %72 (23/32) idi; finalde baseline'da %85 (1248 koşul), RAG'de %90, QLoRA'da %88. Parça uzunluğu da değiştiği için artışın tamamı isteme bağlanamaz." if methods else pending_text),
         ]),
         ("Yeni değerlendirme ölçütleri: chrF++, BERTScore, HAO", [
             "ROUGE-1/2, terim koruma ve soru benzerliği vardı.",
@@ -96,9 +94,9 @@ def developments():
             "chrF++ Türkçe gibi zengin biçimbilimli dillerde insan yargısıyla daha yüksek korelasyon gösterir (Popović 2015, 2017); HAO özgün katkıdır.",
             "sacrebleu, bert-score, kendi Türkçe ROUGE uygulamamız.",
             "Yeni: `kod/deney/olcutler.py`, `kod/deney/degerlendir.py`.",
-            "chrF++: char_order=6, word_order=2; BERTScore: lang=tr (bert-base-multilingual-cased).",
+            "chrF++: char_order=6, word_order=2; BERTScore: lang=tr (dbmdz/bert-base-turkish-cased, yani BERTurk).",
             "Ekstraktif taban çizgisinde temiz girdi için tüm ölçütlerin 1,0 verdiği denetlendi.",
-            "Ekstraktif sonuçlar Bölüm 4'te; LLM sonuçları " + ("Bölüm 4'te." if llm else "bekliyor."),
+            "Ölçütler aynı yönde sonuç verdi. HAO düşük çıktı (%2–12): model yanlış kelimelerin çoğunu kopyalamıyor. Ayrıca gümüş referansın yöntem karşılaştırmasında baseline'ı kayırdığı görüldü; bunun için sonradan kaynak desteği ve konu dışı terim ölçütleri eklendi (`kod/deney/ek_analiz.py`).",
         ]),
         ("Materyal-RAG (Slayt-RAG yerine)", [
             "Telafi yöntemi yoktu.",
@@ -113,7 +111,7 @@ def developments():
             "Yeni: `kod/rag/materyal_indir.py`, `kod/rag/getirici.py`; veri: `veri/materyal/`.",
             ("k=" + str(sel.get("secilen_k")) + " (geliştirme parçalarında seçildi)" if sel else "k ∈ {1,3,5} yalnızca 6 geliştirme parçasında seçilir") + "; BM25 k1=1,5, b=0,75.",
             "Getirici birim testi ve elle inceleme; seçim test verisi görmeden yapılır.",
-            ("Sonuçlar Bölüm 4.6'da." if methods else pending_text),
+            ("**İyileşme sağlamadı.** 35 sayfa (yaklaşık 17.500 kelime) indirildi, k=5 seçildi. RAG özetleri dersten uzaklaşıp getirilen metne kaydı: ders metninde geçen kelime oranı 9–15 puan azaldı (Bölüm 4.6)." if methods else pending_text),
         ]),
         ("QLoRA ile gürültüye dayanıklı ince ayar", [
             "Model ince ayarsız kullanılıyordu.",
@@ -126,9 +124,9 @@ def developments():
             "8 GB VRAM'de 4B parametreli modeli eğitmenin tek pratik yolu; LoRA küçük veriyle aşırı öğrenmeye daha az açıktır.",
             "transformers, peft, bitsandbytes, accelerate.",
             "Yeni: `kod/lora/veri_hazirla.py`, `hedef_uret.py`, `egit.py`; veri: `veri/lora/`.",
-            "r=16, α=32, dropout=0,05, tüm projeksiyon katmanları; lr=2e-4 (kosinüs, %5 ısınma), batch 1 × birikim 16, en çok 3 epoch, max 1536 token, paged_adamw_8bit, erken durdurma sabrı 3.",
+            "r=16, α=32, dropout=0,05, tüm projeksiyon katmanları; lr=2e-4 (kosinüs, %5 ısınma), batch 1 × birikim 16, 1 epoch (süre nedeniyle; plan 3 epoch idi), max 1536 token, paged_adamw_8bit, erken durdurma sabrı 3.",
             "`test_ayrim.py`: test konuşmacıları ve altın geliştirme videosu eğitimde yok.",
-            (f"Eğitim tamamlandı; en iyi checkpoint: {hist.get('en_iyi')}." if hist else pending_text),
+            ("**Anlamlı bir fark yaratmadı.** 903 geçerli örnekle 1 epoch (57 adım, T4'te 1 saat) eğitildi. Doğrulama kaybı 0,2816 → 0,2809 → 0,2787; yani model hedefe zaten yakındı ve az şey öğrendi (Bölüm 4.6)." if methods else pending_text),
         ]),
         ("İstatistiksel analiz modülü", [
             "Yalnızca bölüm düzeyinde bootstrap GA vardı.",
@@ -143,7 +141,7 @@ def developments():
             "Yeni: `kod/deney/istatistik.py`.",
             "2000 bootstrap tekrarı, seed 42, α=0,05.",
             "Ekstraktif sonuçlarla uçtan uca çalıştırıldı.",
-            "Ekstraktif H3/H4 sonuçları Bölüm 4'te.",
+            "H3 ve H4 desteklendi, H5 desteklenmedi (Bölüm 4).",
         ]),
         ("Profesyonel grafikler", [
             "Vize raporunda grafik yoktu.",
@@ -214,8 +212,8 @@ def developments():
             "Her aşamanın süresi ölçülür ve `islem_hatti_rtf.csv` dosyasına yazılır.",
             "–", "–", "–", "yt-dlp, faster-whisper, transformers.",
             "Yeni: `kod/demo/demo.py`.",
-            "Varsayılan: large-v3, 5:00–7:15 arası.", "Bilgisayarda çalıştırılacak.",
-            ("Demo çıktısı `sonuclar/demo/` klasöründe." if veri.demo_note() else pending_text),
+            "Varsayılan: large-v3, 5:00–7:15 arası.", "Henüz uçtan uca çalıştırılmadı: Kaggle YouTube'dan indirmeye uygun değil, demo kişisel bilgisayarda çalıştırılmalı.",
+            ("Demo çıktısı `sonuclar/demo/` klasöründe." if veri.demo_note() else "**Bekliyor.** Komut Bölüm 5.5'te; tek seferlik ve birkaç dakikalık bir iştir."),
         ]),
         ("Orkestratör, Colab defteri ve LLM'siz taban çizgisi", [
             "Deneyler elle tek tek çalıştırılıyordu.",
@@ -226,9 +224,9 @@ def developments():
             "Ekstraktif özet: metni 18 kelimelik pencerelere böler, eşit aralıklı 5 pencere seçer (Lead-k benzeri).",
             "–", "LLM'den bağımsız bir alt sınır ve GPU'suz sınama sağlar.",
             "–",
-            "Yeni: `kod/deneyleri_calistir.py`, `notebooks/final_deneyler_colab.ipynb`.",
+            "Yeni: `kod/deneyleri_calistir.py`, `notebooks/final_deneyler_kaggle*.ipynb`, `notebooks/final_deneyler_colab.ipynb`.",
             "–", "Ekstraktif yöntemle tüm işlem hattı (enjeksiyon → ölçüm → istatistik → grafik) çalıştırıldı.",
-            "Ekstraktif sonuçlar gerçek ve Bölüm 4'te raporlanmıştır.",
+            "Tüm deneyler Kaggle'da üç oturumda tamamlandı; her oturum öncekinin kaldığı yerden devam etti.",
         ]),
     ]
 
@@ -390,11 +388,13 @@ def section3(doc):
             "**ROUGE-N:** n-gram örtüşmesinin F-skoru. **ROUGE-L:** en uzun ortak alt dizi (LCS) tabanlı F-skoru; sırayı dikkate alır.",
         ], "ROUGE-L: P = LCS/|ç|, R = LCS/|r|, F = 2PR/(P+R)\nchrF++ = (1+β²)·chrP·chrR / (β²·chrP + chrR),  β = 2\nBERTScore R = (1/|r|) Σ_{x∈r} max_{y∈ç} cos(x, y)",
          "Terim koruma: referans özetteki terimlerden çıktıda korunanların oranı. Soru geçerliliği: tam 3 geçerli soru. "
-         "Soru benzerliği: her üretilen soru için en benzer referans sorunun ROUGE-L değerinin ortalaması."),
+         "Soru benzerliği: her üretilen soru için en benzer referans sorunun ROUGE-L değerinin ortalaması. Kaynak desteği "
+         "(ek analiz): özetteki en az 4 harfli kelimelerin, ilk 5 harfe göre, temiz ders metninde geçme oranı. Konu dışı "
+         "terim: özetteki sözlük terimlerinden derste hiç geçmeyenlerin payı."),
         ("3.12 Ablation study", [
             "Bir sistemin bileşenlerini tek tek çıkararak her birinin katkısını ölçmek.",
             "Projede: (1) getirici: e5 yerine BM25, (2) bağlam: yalnızca materyal, (3) yalnızca terim ipucu, (4) k değeri "
-            "(seçilmeyen k'lar). Ablation sonuçları test parçalarında raporlanır ama hiçbir ayar seçimi için kullanılmaz.",
+            "(1 ve 3; seçilen 5). Ablation sonuçları test parçalarında raporlanır ama hiçbir ayar seçimi için kullanılmaz.",
         ], None, None),
         ("3.13 İstatistiksel anlamlılık testleri", [
             "**Wilcoxon işaretli sıralar testi:** eşleştirilmiş farkların medyanının sıfır olup olmadığını test eder. "
@@ -455,83 +455,99 @@ def section4(doc):
     if t:
         table(doc, *t, caption="Tablo 4.3. Hedef ve gerçekleşen hata (24 parça × 3 seed ortalaması)")
     figure(doc, veri.fig("enjeksiyon_kalibrasyon.png"), "Şekil 4.1. Enjeksiyon kalibrasyonu: hedef ve gerçekleşen WER.", 12)
-    doc.add_heading("4.4 Üç seed ile yayılım deneyleri", 2)
-    para(doc, "**(a) LLM'siz ekstraktif taban çizgisi (gerçek sonuç, bu oturumda üretildi).** Bu yöntem modelden bağımsız "
-              "bir alt sınırdır ve işlem hattının uçtan uca çalıştığını gösterir.", align="justify")
-    t = B.propagation_matrix("ekstraktif_yayilim", "gumus_rougeL")
-    if t:
-        table(doc, *t, caption="Tablo 4.4. Ekstraktif yöntem: gümüş ROUGE-L (24 parça, 3 seed)")
-    s = B.extractive_summary()
-    if s:
-        para(doc, s, align="justify")
-    figure(doc, veri.fig("ekstraktif_yayilim_yayilim_gumus_rougeL.png"),
-           "Şekil 4.2. Ekstraktif yöntemde hata yayılımı eğrileri (ROUGE-L, %95 GA).", 15)
-    t = B.h3_table("ekstraktif_yayilim", "gumus_rougeL")
-    if t:
-        table(doc, *t, caption="Tablo 4.5. Ekstraktif yöntem H3: doz-yanıt (ROUGE-L)")
-    t = B.h4_table("ekstraktif_yayilim", "gumus_rougeL")
-    if t:
-        table(doc, *t, caption="Tablo 4.6. Ekstraktif yöntem H4: terim kaybı − kontrol kaybı (ROUGE-L)")
-        para(doc, "Ekstraktif yöntem metni değiştirmeden kopyaladığı için terim ve terim dışı hatalar çıktıya aynı oranda "
-                  "taşınır; bu yüzden H4 farkı burada anlamsızdır (Holm p > 0,05). H4'ün asıl testi, terimleri anlamlandıran "
-                  "LLM ile yapılır.", align="justify")
-    para(doc, "**(b) Qwen3-4B baseline.**")
-    if veri.llm_done():
-        for metric in ("gumus_rougeL", "gumus_chrf", "gumus_bertscore", "gumus_terim_koruma", "hao"):
-            t = B.propagation_matrix("baseline_yayilim", metric)
-            if t:
-                table(doc, *t, caption=f"Qwen3-4B: {B.OLCUT_AD[metric]}")
-        figure(doc, veri.fig("baseline_yayilim_yayilim_gumus_rougeL.png"), "Şekil 4.3. Qwen3-4B yayılım eğrileri (ROUGE-L).", 15)
-        for metric in ("gumus_rougeL", "gumus_terim_koruma"):
-            t = B.h3_table("baseline_yayilim", metric)
-            if t:
-                table(doc, *t, caption=f"H3 ({B.OLCUT_AD[metric]})")
-            t = B.h4_table("baseline_yayilim", metric)
-            if t:
-                table(doc, *t, caption=f"H4 ({B.OLCUT_AD[metric]})")
-        figure(doc, veri.fig("baseline_yayilim_h4_gumus_rougeL.png"), "Şekil 4.4. H4: terim ve terim dışı hata.", 13)
-    else:
-        pending(doc, "Qwen3-4B ile 2112 koşulun üretimi (`--adim yayilim`). Tablolar ve Şekil 4.3–4.4 bu adımdan sonra oluşur.")
-    doc.add_heading("4.5 Model karşılaştırmaları (Whisper)", 2)
-    t = B.asr_table()
-    if t:
-        table(doc, *t, caption="Tablo 4.7. Whisper modelleri (altın transkript) ve RTF")
-    figure(doc, veri.fig("rtf.png"), "Şekil 4.5. Doğruluk–hız ödünleşimi.", 12)
-    doc.add_heading("4.6 Telafi yöntemlerinin karşılaştırılması", 2)
+    para(doc, "Karma türde gerçekleşen WER hedefin altında kalır, çünkü komşu bir ekleme ve silme hizalamada tek değiştirme "
+              "sayılabilir. Analizlerde bu yüzden hedef değil gerçekleşen WER kullanılır.", align="justify")
+
+    note_box(doc, "Sonuçların özeti:", "**H1** terim dili düzeyinde desteklendi. **H2** desteklenmedi (beklentinin tersi). "
+             "**H3** desteklendi: hata arttıkça kalite düşüyor. **H4** desteklendi: terim hataları daha zararlı. **H5** "
+             "desteklenmedi: RAG özetleri dersten uzaklaştırdı, QLoRA fark yaratmadı.")
+
+    doc.add_heading("4.4 Hata yayılımı (H3)", 2)
+    figure(doc, veri.fig("baseline_yayilim_yayilim_gumus_chrf.png"),
+           "Şekil 4.2. Qwen3-4B: hata oranına göre özet benzerliği (chrF++, 24 parça, %95 GA).", 14.5)
+    for metric in ("gumus_rougeL", "gumus_chrf", "gumus_bertscore", "gumus_soru_benzerlik", "hao"):
+        table(doc, *B.propagation_matrix("baseline_yayilim", metric), size=8.5, caption=f"Qwen3-4B yayılım: {B.OLCUT_AD[metric]}")
+    para(doc, "**Nasıl okunur?** Temiz girdide benzerlik tanım gereği 1'dir, çünkü referans modelin kendi temiz çıktısıdır. "
+              f"%5 karma hatada chrF++ hemen {B.prop('gumus_chrf', 'karma', 0.05)} düzeyine iner; %30'da "
+              f"{B.prop('gumus_chrf', 'karma', 0.3)} olur. İlk büyük düşüşün bir bölümü kalite kaybı değildir: açgözlü "
+              "çözmede girdideki tek kelime bile modeli başka ama geçerli bir ifadeye götürebilir. Asıl doz-yanıt ilişkisini "
+              "görmek için eğim temiz nokta çıkarılarak yeniden hesaplandı (Tablo 4.4). Eğim yarıya iner ama anlamlı kalır.",
+         align="justify")
+    table(doc, *B.h3_dual_table(), caption="Tablo 4.4. Karma hatada 10 puanlık WER artışı başına değişim")
+    table(doc, *B.h3_table("baseline_yayilim", "gumus_chrf"), caption="Tablo 4.5. H3: hata türlerine göre (chrF++, temiz nokta dahil)")
+    para(doc, "Gerçek Whisper çıktıları yapay karma eğrinin biraz altındadır; yani yapay hata gerçek hatanın etkisini biraz "
+              "küçük gösterir. HAO'nun düşük olması (karma %2–4, Whisper %7–12) modelin yanlış kelimelerin çoğunu "
+              "kopyalamadığını gösterir.", align="justify")
+    para(doc, "**LLM'siz taban çizgisi.** " + (B.extractive_summary() or ""), align="justify")
+    figure(doc, veri.fig("ekstraktif_yayilim_yayilim_gumus_rougeL.png"), "Şekil 4.3. Ekstraktif yöntemde yayılım (ROUGE-L).", 12)
+
+    doc.add_heading("4.5 Terim hataları (H4)", 2)
+    figure(doc, veri.fig("baseline_yayilim_h4_gumus_chrf.png"), "Şekil 4.4. Terim hatası ve eşit sayıda terim dışı hata.", 12)
+    for metric in ("gumus_chrf", "gumus_rougeL", "gumus_bertscore", "gumus_soru_benzerlik"):
+        table(doc, *B.h4_table("baseline_yayilim", metric), size=8.5, caption=f"H4: terim hatasının ek kaybı ({B.OLCUT_AD[metric]})")
+    para(doc, "Pozitif değer, terim hatasının aynı sayıda terim dışı hatadan daha fazla zarar verdiğini gösterir. chrF++'ta "
+              "dört seviyede de anlamlıdır; %25 seviyesinde ROUGE-L ve BERTScore'da anlamlı değildir. Terim koruma ölçütü "
+              "bozulan terimleri doğrudan saydığı için H4'e kanıt sayılmadı.", align="justify")
+    table(doc, *B.h4_group_table(), size=8.5, caption="Tablo 4.6. H4'ün test kümesinde ve konuşmacı bazında yinelenmesi (chrF++)")
+    real, fake = B.repair("gercek_whisper"), B.repair("yapay_terim_100")
+    para(doc, f"**Terim onarımı.** Whisper çıktısında hiç doğru geçmeyen {real[0]} terimden yalnızca {real[1]} tanesi (%{real[2]}) "
+              f"özet veya sorularda doğru yazıldı. Yapay terim hatasında bu {fake[1]}/{fake[0]} (%{fake[2]}). Yani gerçek terim "
+              "hataları yapay olanlardan daha zor onarılıyor; H4'teki etki gerçekte daha büyük olabilir.", align="justify")
+
+    doc.add_heading("4.6 Telafi yöntemlerinin karşılaştırılması (H5)", 2)
     sel = veri.selection()
-    if sel:
-        para(doc, f"Geliştirme parçalarında seçilen k: {sel.get('secilen_k')} (puanlar: {sel.get('rag_k_skorlari')}).")
-    t = B.methods_table()
-    if t:
-        table(doc, *t, size=8, caption="Tablo 4.8. Telafi yöntemleri: baseline'a göre fark (test, 18 parça)")
-        for line in B.method_sentences() or []:
-            para(doc, line)
-        figure(doc, veri.fig("baseline_yayilim_karsilastirma_gumus_chrf.png"), "Şekil 4.6. Yöntem karşılaştırması (chrF++).", 14)
-    else:
-        pending(doc, "Baseline, Materyal-RAG, QLoRA ve RAG+QLoRA test karşılaştırması (`--adim secim telafi analiz`).")
+    scores = "; ".join(f"k={k}: {fmt(v, 3)}" for k, v in sel["rag_k_skorlari"].items())
+    para(doc, f"k yalnızca 6 geliştirme parçasında seçildi ({scores}); seçilen k = {sel['secilen_k']}.")
+    para(doc, "**Planlanan karşılaştırma.** Aşağıdaki tablolarda referans baseline'ın temiz çıktısıdır. * işareti baseline'dan "
+              "Holm düzeltmeli p < 0,05 ile farkı gösterir.")
+    for metric in ("gumus_chrf", "gumus_bertscore", "gumus_terim_koruma", "hao"):
+        table(doc, *B.planned_table(metric), size=8.5, caption=f"Telafi yöntemleri: {B.OLCUT_AD[metric]} (18 test parçası)")
+    figure(doc, veri.fig("baseline_yayilim_karsilastirma_gumus_chrf.png"), "Şekil 4.5. Yöntem karşılaştırması (chrF++; çubuklar farkın %95 GA'sı).", 14)
+    note_box(doc, "Ölçüm yanlılığı:", "Referans baseline'ın kendi çıktısı olduğu için bu karşılaştırma baseline'ı kayırır. RAG "
+             "temiz girdide bile farklı ifade kullandığından düşük puan alır. Bu sorun sonuçlar incelenirken fark edildi ve "
+             "referansa dayanmayan üç ölçüt eklendi. Sonradan eklendikleri için **keşifsel** olarak raporlanır.", color="FDECEA")
+    figure(doc, veri.fig("sadakat.png"), "Şekil 4.6. Özetlerin ders metnine sadakati (18 test parçası).", 15)
+    for metric, label in B.SADAKAT:
+        table(doc, *B.fidelity_table(metric), size=8.5, caption=f"Ek analiz: {label}")
+    para(doc, "**RAG:** Özetlerde ders metninde geçen kelimelerin oranı gürültülü koşullarda 9–15 puan azaldı, derste hiç "
+              "geçmeyen terimlerin payı %5–11'den %22–32'ye çıktı. Yani düşüşün bir kısmı ölçüm yanlılığı, bir kısmı gerçek: "
+              "model bazen dersi değil getirilen metni özetliyor. HAO'nun RAG'de düşmesi bu yüzden bir başarı sayılmaz; "
+              "model dersten uzaklaşınca dersin hataları da çıktıda görünmez.", align="justify")
+    para(doc, "**QLoRA:** Gürültülü koşullarda planlanan ölçütlerin hiçbirinde anlamlı fark yok. Kendi temiz çıktısına benzerliği her gürültülü "
+              "koşulda 0,01–0,04 daha yüksek, fakat düzeltmeden sonra anlamlı değil. En olası neden eğitim hedefidir: "
+              "öz-damıtma hatayı düzeltmeyi değil, aynı çıktıyı korumayı öğretir.", align="justify")
+
     doc.add_heading("4.7 Ablation sonuçları", 2)
-    t = B.ablation_table()
-    if t:
-        table(doc, *t, caption="Tablo 4.9. Ablation")
-    else:
-        pending(doc, "BM25 getirici, yalnızca materyal, yalnızca terim ipucu ve k ablation'ları (`--adim ablation analiz`).")
-    doc.add_heading("4.8 İstatistiksel test sonuçlarının özeti", 2)
-    para(doc, "Ekstraktif yöntemde tüm genel hata türlerinde Spearman ρ negatif ve anlamlıdır (p < 0,001); değiştirme ve karma "
-              "türlerinde ilişki çok güçlüdür (ρ ≈ −0,94 ve −0,82). Bu, H3'ün yöntem bağımsız bir alt sınırda desteklendiğini gösterir. "
-              "LLM ve telafi testleri GPU deneyinden sonra bu bölüme eklenir.", align="justify")
+    for metric in ("gumus_chrf", "gumus_terim_koruma"):
+        table(doc, *B.ablation_matrix(metric), size=8.5, caption=f"RAG ablation: {B.OLCUT_AD[metric]} (* tam RAG'den Holm p<0,05 ile farklı)")
+    para(doc, "Getirilen metin çıkarılıp yalnızca terim ipucu bırakıldığında chrF++ yapay hata koşullarında yükselir (terim "
+              "%100'de anlamlı). Bu, zararın uzun materyalden geldiği yorumuyla uyumludur. BM25 ile yoğun getirme ve farklı k "
+              "değerleri arasında chrF++'ta anlamlı fark yoktur.", align="justify")
+
+    doc.add_heading("4.8 Whisper modelleri ve hız (RTF)", 2)
+    table(doc, *B.asr_table(), caption="Tablo 4.7. Whisper modelleri (altın transkript) ve RTF (RTX 4060)")
+    figure(doc, veri.fig("rtf.png"), "Şekil 4.7. ASR hızı.", 12)
+    para(doc, "LLM adımı Tesla T4'te 8'li gruplarla 135 saniyelik parça başına ortalama 10,2 saniye sürdü (RTF ≈ 0,08); RAG ile "
+              "27,8 saniye (RTF ≈ 0,21). Bu süreler farklı bir ekran kartında ve toplu üretimde ölçüldüğü için ASR RTF'siyle "
+              "toplanıp tek bir uçtan uca değer olarak verilmez. Uçtan uca RTF, demo çalıştırılınca ölçülecektir.", align="justify")
+
     doc.add_heading("4.9 Hata örnekleri", 2)
-    table(doc, ["Referans", "Whisper", "Hata türü", "Ders notuna olası etkisi"], [
-        ["char", "çar", "Terim, Türkçe okunuş", "Soru \"çar veri tipi\" diye üretilir; öğrenci terimi arayamaz"],
-        ["discard", "diskart", "Terim, Türkçe okunuş", "Terim korunmaz, özette anlamsız kelime"],
-        ["ampersand", "ampercent / sant", "Terim, ses benzerliği", "Adres operatörü açıklaması kaybolur"],
-        ["printf", "pirin", "Terim, ses benzerliği", "Kod örneği anlaşılmaz"],
-        ["ram'de", "rende / remde", "Terim + ek", "Bellek kavramı kaybolur"],
-        ["float", "flowout", "Terim", "Veri tipi yanlış öğretilir"],
-    ], caption="Tablo 4.10. Gerçek Whisper hata örnekleri (altın transkript)")
-    para(doc, "**Eğitim teknolojisi önerileri:** (1) Ders öncesi terim listesi Whisper'a başlangıç istemi (initial prompt) "
-              "olarak verilmeli; (2) üretilen ders notlarında terimler sözlükle denetlenip şüpheli kelimeler vurgulanmalı; "
-              "(3) hoca slaytları RAG kaynağı olarak sisteme yüklenmeli; (4) sorular yayımlanmadan önce hoca onayından geçmeli; "
-              "(5) küçük model (small) hızlı taslak için, large-v3 nihai not için kullanılmalı.", align="justify")
+    table(doc, ["Doğru", "Whisper çıktısı", "Tür"], [
+        ["char", "çar", "Türkçe okunuş"], ["discard", "diskart", "Türkçe okunuş"], ["ampersand", "ampercent / sant", "ses benzerliği"],
+        ["printf", "pirin / printef", "ses benzerliği"], ["ram'de", "rende / remde", "terim + ek"], ["float", "flowout / flow out", "ses benzerliği"],
+    ], caption="Tablo 4.8. Gerçek Whisper terim hataları")
+    table(doc, ["Örüntü", "Girdi", "Üretilen çıktı", "Yorum"], [
+        ["Aktarım (Whisper medium)", "Ampercent", "\"Dizinin adres değeri, ampercent operatörü ile kontrol edilebilir.\"", "Öğrenci bu adı kaynaklarda bulamaz"],
+        ["Aktarım (Whisper small)", "çar", "\"Normalde çar değişken tipinde tek bir karakter…\" (soru)", "Hatalı terim soruya taşınmış"],
+        ["Yanlış anlam (yapay terim hatası)", "iıldız (yıldız)", "\"İıldız operatörünün anlamı nedir?\"", "Model var olmayan bir operatör üretmiş"],
+        ["Onarım (Whisper medium)", "flow out", "float", "Nadir: 64 terimin 4'ü"],
+        ["Materyale kayma (RAG)", "İşaretçi dersi", "\"Dizi, bellekte ardışık gözeneklerin toplamına denir.\"", "Ders değil Vikikitap özetlenmiş"],
+        ["Dil kayması (QLoRA)", "İşaretçi dersi", "Cümle sonunda Çince karakterler", "Çıktıların %2'si; baseline'da %0,8"],
+    ], size=8.5, caption="Tablo 4.9. LLM çıktılarında gözlenen örüntüler (gerçek çıktılar)")
+    para(doc, "**Eğitim teknolojisi önerileri:** (1) Ders öncesi terim listesi Whisper'a başlangıç istemi olarak verilmeli, çünkü "
+              "en büyük kaybı terim hataları oluşturuyor. (2) Üretilen notta derste geçmeyen terimler işaretlenmeli. (3) Dış "
+              "kaynak kullanılırsa özetin kaynağa sadakati ayrıca denetlenmeli; genel ansiklopedi metni yerine dersin kendi "
+              "slaytları kullanılmalı. (4) Sorular öğrenciye verilmeden önce hoca onayından geçmeli.", align="justify")
     doc.add_heading("4.10 Karşılaşılan problemler ve çözümleri", 2)
     table(doc, ["Problem", "Çözüm"], [
         ["Vizede 9/32 soru çıktısı bozuktu", "Ayrı ve sıkı soru istemi + geçerlilik ölçütü"],
@@ -539,12 +555,17 @@ def section4(doc):
         ["Sözlükte test kaynaklı terimler", "`kaynak` sütunu; RAG yalnızca ön sözlüğü kullanır"],
         ["Değiştirme yanlışlıkla yeni terim üretti (\"bellek\")", "`is_term` denetimi ve yeniden deneme"],
         ["H4'te HAO temiz satırlarda tanımsız", "Analiz terim parçaları üzerinden yapıldı; yön düzeltmesi"],
-        ["Gerçek slayt bulunamadı", "Açık lisanslı Materyal-RAG, dürüstçe raporlandı"],
-        ["Bulut ortamında GPU ve Hugging Face erişimi yok", "Deneyler kullanıcının RTX 4060'ında; Colab yedek defteri"],
-    ], caption="Tablo 4.11. Problemler ve çözümler")
+        ["Gerçek slayt bulunamadı", "Açık lisanslı Materyal-RAG; Slayt-RAG olarak adlandırılmadı"],
+        ["Tam deney tek oturuma sığmıyordu", "Kısaltılmış düzen (tek hata türlerinde 1 seed, 3 seviye) ve Kaggle'da ücretsiz T4 GPU"],
+        ["İlk çalıştırmada 14 sayfanın 6'sı inmedi (yanlış ad, HTTP 429)", "Sayfa adları düzeltildi, bekleyip yeniden deneme eklendi; RAG deneyleri sonuçlarına bakılmadan baştan yapıldı"],
+        ["RAG istemleri uzun olduğu için GPU belleği yetmedi", "Bellek yetmediğinde grup ikiye bölünüp yeniden deneniyor"],
+        ["Gümüş referans baseline'ı kayırıyor", "Referanstan bağımsız ek ölçütler; keşifsel olarak işaretlendi"],
+    ], caption="Tablo 4.10. Problemler ve çözümler")
     doc.add_heading("4.11 Sınırlılıklar", 2)
     bullets(doc, [
-        "Altın transkript 1 saattir ve tek yorumcu tarafından hazırlanmıştır; yorumcular arası uyum ölçülmemiştir.",
+        "Altın transkript 1 saattir ve tek yorumcu tarafından hazırlanmıştır; yorumcular arası uyum ölçülmemiştir. İçinde az sayıda düzeltilmemiş yazım hatası vardır (örneğin \"Elaman\").",
+        "Kısaltılmış düzende silme, ekleme ve değiştirme tek seed ile çalıştırılmıştır; QLoRA 3 yerine 1 epoch eğitilmiştir.",
+        "Kaynak desteği ve konu dışı terim ölçütleri sonuçlar görüldükten sonra eklenmiştir (keşifsel) ve doğruluğu değil örtüşmeyi ölçer.",
         "18 test parçası 3 video ve 2 konuşmacıdan gelir; parçalar tam bağımsız değildir.",
         "Gümüş referans mutlak kaliteyi değil değişimi ölçer; insan referansları henüz doğrulanmamıştır.",
         "Gerçek slayt yoktur; Materyal-RAG gerçek Slayt-RAG'in yerini tutmaz.",
@@ -570,9 +591,9 @@ def section5(doc):
 │   ├── rapor/        belge_uret.py (bu belgeyi üretir)
 │   └── deneyleri_calistir.py   (tüm final deneyleri)
 ├── veri/   altin_transkript, asr_ciktilari, sozluk, enjeksiyon, lora, materyal, referans_ozet, VERI_KARTI.md
-├── sonuclar/   altin, deney, istatistik, grafikler, rtf, demo
-├── testler/    test_enjeksiyon.py, test_ayrim.py
-├── notebooks/  final_deneyler_colab.ipynb
+├── sonuclar/   altin, deney, istatistik (ek_analiz dahil), grafikler, rtf
+├── testler/    test_enjeksiyon.py, test_ayrim.py, test_materyal.py, test_uretim.py
+├── notebooks/  final_deneyler_kaggle*.ipynb, final_deneyler_colab.ipynb
 └── docs/deney_tasarimi.md''')
     doc.add_heading("5.2 Kurulum (Windows, RTX 4060)", 2)
     code(doc, '''git clone https://github.com/DemetAsgaroglu/turkce-ders-notu-asr
@@ -586,22 +607,24 @@ python -m pytest testler -q''')
     doc.add_heading("5.3 Deneylerin çalıştırılması", 2)
     code(doc, '''python kod/deneyleri_calistir.py                       # tüm adımlar (kaldığı yerden devam eder)
 python kod/deneyleri_calistir.py --adim yayilim analiz  # yalnızca seçilen adımlar
+python kod/deneyleri_calistir.py --hizli               # kısaltılmış düzen (rapordaki sonuçlar bununla üretildi)
 python kod/rapor/belge_uret.py --masaustu              # rapor, makale (docx+pdf) ve sunumu yeniden üret''')
-    table(doc, ["Adım", "Ne yapar", "Tahmini süre (RTX 4060)"], [
-        ["materyal", "Vikipedi/Vikikitap materyalini indirir", "1 dk"],
-        ["yayilim", "2112 koşul × özet + soru (Qwen3-4B)", "6–10 sa"],
-        ["hedef", "LoRA hedeflerini üretir", "1–2 sa"],
-        ["egitim", "QLoRA eğitimi", "2–4 sa"],
-        ["secim", "RAG k seçimi (geliştirme)", "20 dk"],
-        ["telafi", "RAG, LoRA, RAG+LoRA (test)", "3–5 sa"],
-        ["ablation", "Ablation deneyleri", "2–3 sa"],
-        ["analiz", "Ölçüm, istatistik, grafik", "20 dk"],
-        ["demo", "Uçtan uca demo", "5 dk"],
-    ], caption="Tablo 5.1. Orkestratör adımları")
-    doc.add_heading("5.4 Google Colab kullanımı", 2)
-    para(doc, "Yerel GPU yetersiz kalırsa `notebooks/final_deneyler_colab.ipynb` açılır: depo `final-gelistirme` dalından "
-              "klonlanır, `sonuclar/` ve `modeller/` klasörleri Google Drive'a bağlanır. Oturum kesilirse aynı hücre "
-              "yeniden çalıştırılır; tamamlanmış satırlar atlanır, LoRA son checkpoint'ten devam eder. Ücretsiz T4 GPU yeterlidir.")
+    table(doc, ["Adım", "Ne yapar", "Süre (T4, --hizli)"], [
+        ["materyal", "35 Vikipedi/Vikikitap sayfasını indirir", "3 dk"],
+        ["yayilim", "1248 koşul × özet + soru", "3,6 sa"],
+        ["hedef", "LoRA hedeflerini üretir", "0,6 sa"],
+        ["egitim", "QLoRA eğitimi (1 epoch)", "1 sa"],
+        ["secim", "RAG k seçimi (geliştirme)", "yaklaşık 2 sa"],
+        ["telafi", "RAG, LoRA, RAG+LoRA (test)", "6,6 sa"],
+        ["ablation", "Ablation deneyleri", "1,7 sa"],
+        ["analiz", "Ölçüm, istatistik, grafik", "2 dk"],
+        ["demo", "Uçtan uca demo", "henüz ölçülmedi"],
+    ], caption="Tablo 5.1. Orkestratör adımları ve ölçülen süreler")
+    doc.add_heading("5.4 Kaggle ve Google Colab kullanımı", 2)
+    para(doc, "Rapordaki LLM sonuçları Kaggle'da üretildi. Defter Kaggle'a yüklenir (File → Import Notebook), Settings'ten GPU T4 x2 "
+              "ve internet açılır, Save Version → Save & Run All ile başlatılır; bilgisayar kapalıyken de çalışır. Önceki "
+              "oturumun çıktısı Add Input ile eklenirse defter kaldığı yerden devam eder. Aynı işi yapan Colab defteri de "
+              "`notebooks/` klasöründedir, ancak Colab'da tarayıcı sekmesi açık kalmalıdır.")
     doc.add_heading("5.5 Demo kullanımı", 2)
     code(doc, '''python kod/demo/demo.py --video EEFm-EhVjTk --baslangic 300 --bitis 435 --rag
 python kod/demo/demo.py --ses ders.wav --adaptor modeller/lora/r16/final''')
@@ -617,7 +640,7 @@ def section6(doc):
          "hatalarından aldım ve gerçek Whisper çıktılarını da aynı eğride gösterdim."),
         ("Üç seed neden yeterli? Seed'ler bağımsız örnek mi?",
          "Seed'ler enjeksiyon rastgeleliğini ölçer, bağımsız örnek değildir. Bu yüzden önce parça içinde ortalama alıyorum; "
-         "test parça düzeyinde (n=18). Seed SD'si raporlanıyor ve küçük (ekstraktif deneyde en çok ≈0,02), yani sonuç konum şansına bağlı değil."),
+         "test parça düzeyinde (n=18). Karma ve terim koşullarında 3 seed kullandım; süre nedeniyle silme, ekleme ve değiştirme tek seed ile çalıştı, bunu sınırlılıklarda yazdım."),
         ("Gümüş referans nedir, neden kullandınız?",
          "Aynı modelin temiz transkriptten ürettiği çıktı. Yayılımı, yani girdideki hatanın çıktıyı ne kadar değiştirdiğini ölçer. "
          "Mutlak kaliteyi ölçmez; bunun için insan referansı gerekir. İnsan referans süreci hazır ama doğrulama tamamlanmadan "
@@ -643,16 +666,36 @@ def section6(doc):
          "aynı konulu metin kullandım ve adını doğru koydum. Kod slaytla aynı şekilde çalışır."),
         ("LoRA eğitim verisi yeterli mi?",
          "LoRA burada yeni bilgi değil, gürültüye karşı tutarlılık ve biçim öğretir. Bu tür uyarlamalarda birkaç yüz–bin örnek "
-         "yeterli bulunmuştur (LIMA). 489 eğitim örneği, farklı konuşmacıdan doğrulama ve erken durdurma kullandım."),
+         "yeterli bulunmuştur (LIMA). 903 geçerli eğitim örneği, farklı konuşmacıdan doğrulama ve erken durdurma kullandım."),
         ("Öz-damıtmanın sınırı nedir?",
          "Hedef, modelin ham large-v3 girdisinden ürettiği çıktıdır; yani Whisper'ın kendi hataları hedefte kalabilir. Model "
          "hatayı düzeltmeyi değil, ek gürültüde aynı çıktıyı vermeyi öğrenir. Bunu sınırlılık olarak raporladım."),
         ("H2 neden desteklenmedi?",
          "Beklentim büyük modelin terimlerde az kazanmasıydı. Tersine THO %47, WER %25,7 iyileşti; GA sıfırı içermiyor. Büyük "
          "model çok dilli verideki İngilizce terimleri daha iyi öğrenmiş görünüyor. Beklenmeyen sonucu olduğu gibi raporladım."),
+        ("RAG neden işe yaramadı?",
+         "Getirilen Vikikitap metni düzgün ve tanım biçiminde, ders konuşması ise dağınık ve hatalı. 4B'lik model bazen kolay "
+         "olanı, yani getirilen metni özetledi. İstemde \"materyali yalnızca terimleri anlamak için kullan\" dememe rağmen buna "
+         "her zaman uymadı. Kanıtım: özetlerde derste geçmeyen terimlerin payı %5–11'den %22–32'ye çıktı ve ablation'da uzun "
+         "metin çıkarılıp yalnızca terim ipucu verilince sonuç iyileşti."),
+        ("QLoRA neden fark yaratmadı?",
+         "Hedefim öz-damıtmaydı: model hatayı düzeltmeyi değil, aynı çıktıyı korumayı öğrendi. Doğrulama kaybı da baştan "
+         "düşüktü ve çok az azaldı (0,2816 → 0,2787). Ayrıca süre nedeniyle 1 epoch eğittim. Temiz transkriptten üretilmiş "
+         "veya insan yazımı hedefler gerekirdi."),
+        ("Yöntemler iyileşme sağlamadıysa projenin katkısı ne?",
+         "Asıl katkı ölçümde: terim hatalarının eşit sayıdaki diğer hatalardan daha zararlı olduğunu kontrollü biçimde gösterdim. "
+         "Telafi sonuçları da bilgi veriyor: genel materyalle RAG'in özetleri dersten uzaklaştırabildiğini ve benzerlik ölçütünün "
+         "tek başına bunu açıklayamadığını gösterdim."),
+        ("Kaynak desteği ölçütünü sonuçları gördükten sonra mı eklediniz? Bu doğru mu?",
+         "Evet, sonradan ekledim ve raporda keşifsel olarak işaretledim. Nedeni, planladığım referansın baseline'ın kendi çıktısı "
+         "olması ve karşılaştırmada onu kayırması. H5 kararını yine planlanan analize göre verdim; ek ölçütler yalnızca nedenini "
+         "açıklıyor. Doğrulamak için yeni veride tekrarlanmalı."),
+        ("%5 hatada benzerlik neden birden 1'den 0,58'e düşüyor?",
+         "1 değeri tanım gereğidir, çünkü referans aynı modelin temiz çıktısıdır. Açgözlü çözmede tek kelime değişince model başka "
+         "ama geçerli bir cümle kurabilir. Bu yüzden eğimi temiz nokta olmadan da hesapladım: yarıya iniyor ama anlamlı kalıyor."),
         ("Ekstraktif yöntemde silme neden %5'te bile büyük düşüş yaptı?",
-         "Ekstraktif yöntem sabit konumlu pencereler seçer; tek bir silme sonraki tüm pencerelerin sınırlarını kaydırır, ROUGE-L "
-         "düşer. Bu yöntemin konum duyarlılığıdır, anlam kaybı değildir. Bu yüzden LLM sonuçlarıyla birlikte yorumlanmalı."),
+         "Yöntem sabit konumlu pencereler seçer; tek bir silme sonraki tüm pencerelerin sınırlarını kaydırır. Bu, yöntemin konum "
+         "duyarlılığıdır, anlam kaybı değildir."),
         ("RTF ne anlama geliyor?",
          "large-v3'ün RTF'si 0,096: 1 saatlik ders yaklaşık 6 dakikada yazıya dökülür. Sınıf sonrası not üretimi için yeterli."),
         ("Bootstrap GA nasıl hesaplanır?",
@@ -660,12 +703,10 @@ def section6(doc):
         ("Karma etkili model neden?",
          "Her parçanın kendi zorluğu var. Parçayı rastgele etki olarak modelleyince WER'in etkisi parçalar arası farktan ayrılır."),
         ("Çalışmanın özgün katkısı nedir?",
-         "(1) Türkçe ders kayıtlarında terim düzeyinde hata yayılımını kontrollü enjeksiyonla ölçmesi (taramamızda benzerine rastlamadık); (2) THO ve HAO ölçütleri; "
+         "(1) Türkçe ders kayıtlarında terim düzeyinde hata yayılımını kontrollü enjeksiyonla ölçmesi (taramamda benzerine rastlamadım); (2) THO ve HAO ölçütleri; "
          "(3) eşleşik terim/terim dışı kontrollü enjeksiyon (H4); (4) lisanslı, veri kartlı altın transkript ve sözlük."),
         ("Sonuçlar genellenebilir mi?",
          "Sınırlı: 2 test konuşmacısı, dar konu alanı (veri yapıları/C). Yöntem ve kod genellenebilir; bulguların genellenmesi için daha çok konuşmacı ve alan gerekir."),
-        ("İyileşme çıkmasaydı ne yapardınız?",
-         "Gerçek sonucu raporlardım. Telafi yönteminin işe yaramaması da bilgidir: hangi koşulda yaramadığını ablation ile gösteririm."),
         ("Whisper'a terim listesi istem olarak verilseydi?",
          "Peng vd. (2023) Whisper'ın istemle yönlendirilebileceğini gösterdi. Bu, ASR aşamasında bir telafi yöntemi olur ve gelecek çalışma olarak önerilmiştir."),
     ]
@@ -687,10 +728,8 @@ def build(path):
     para(doc, "Final Teknik Çalışma Raporu", align="center", size=14)
     para(doc, "Demet Aşgaroğlu · Bilgisayar Mühendisliği Tezli Yüksek Lisans, Kayseri Üniversitesi", align="center")
     para(doc, f"Belge üretim tarihi: {datetime.date.today():%d.%m.%Y}", align="center", size=9)
-    status = "tamamlandı" if veri.methods_done() else "bekliyor"
-    note_box(doc, "Belgenin durumu:", f"Vize sonuçları, hata enjeksiyonu, RTF ve LLM'siz ekstraktif deney sonuçları "
-             f"gerçektir ve bu belgeye işlenmiştir. Qwen3-4B, Materyal-RAG ve QLoRA deneyleri: **{status}**. Sarı kutular "
-             "GPU deneyiyle dolacak yerleri gösterir; `python kod/rapor/belge_uret.py` yeniden çalıştırılınca otomatik dolar.")
+    note_box(doc, "Belgenin durumu:", "Bütün deney sonuçları gerçektir ve sonuç dosyalarından okunur. Tamamlanmayan iki iş vardır: "
+             "(1) 24 referans özetin insan tarafından doğrulanması, (2) uçtan uca demonun kişisel bilgisayarda çalıştırılması.")
     doc.add_page_break()
     for builder in (section1, section2, section3, section4, section5, section6):
         builder(doc)

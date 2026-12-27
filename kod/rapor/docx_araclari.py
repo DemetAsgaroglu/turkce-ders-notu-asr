@@ -111,7 +111,7 @@ def code(doc, text, size=8.5):
 def fit_width(t, total_cm, header, rows):
     """tablo genişliğini sabitler; sütunlar en uzun hücre metnine göre orantılı paylaştırılır."""
     lengths = [max([len(str(header[i]))] + [len(str(r[i] or "")) for r in rows]) for i in range(len(header))]
-    lengths = [min(max(n, 7), 16) for n in lengths]
+    lengths = [min(max(n, 9), 13) for n in lengths]
     widths = [total_cm * n / sum(lengths) for n in lengths]
     t.autofit = False
     tbl_pr = t._tbl.tblPr
@@ -135,6 +135,7 @@ def table(doc, header, rows, size=9, widths=None, caption=None, caption_above=Tr
         r = cap.add_run(caption)
         r.font.size = Pt(size)
         r.bold = True
+        cap.paragraph_format.keep_with_next = True
     t = doc.add_table(rows=1, cols=len(header))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -156,6 +157,11 @@ def table(doc, header, rows, size=9, widths=None, caption=None, caption_above=Tr
                 row.cells[i].width = Cm(w)
     elif total_cm:
         fit_width(t, total_cm, header, rows)
+    if not widths and len(rows) <= 12:  # küçük tablolar sütun veya sayfa sonunda bölünmesin
+        for row in t.rows[:-1]:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    p.paragraph_format.keep_with_next = True
     doc.add_paragraph().paragraph_format.space_after = Pt(2)
     return t
 
@@ -167,6 +173,7 @@ def figure(doc, path, caption, width_cm=15, size=9):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.add_run().add_picture(str(path), width=Cm(width_cm))
+    p.paragraph_format.keep_with_next = True
     cap = doc.add_paragraph()
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = cap.add_run(caption)
@@ -230,7 +237,7 @@ def fmt(value, digits=3, pct=False, sign=False):
     if pct:
         v *= 100
     text = f"{v:+.{digits}f}" if sign else f"{v:.{digits}f}"
-    return text.replace(".", ",")
+    return text.replace(".", ",").replace("-", "−")
 
 
 def pfmt(value):
@@ -243,3 +250,7 @@ def pfmt(value):
     if v < 0.001:
         return "<0,001"
     return f"{v:.3f}".replace(".", ",")
+
+
+def tr_upper(text):
+    return text.replace("i", "İ").replace("ı", "I").upper()

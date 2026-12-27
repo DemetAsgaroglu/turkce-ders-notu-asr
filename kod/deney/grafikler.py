@@ -23,6 +23,10 @@ METRIC_LABELS = {"gumus_rougeL": "ROUGE-L (gümüş referans)", "gumus_chrf": "c
                  "gumus_soru_benzerlik": "Soru benzerliği (ROUGE-L)"}
 
 
+METHODS = [("baseline_yayilim", "Baseline"), ("rag_telafi", "Materyal-RAG"), ("lora_telafi", "QLoRA"),
+           ("rag_lora_telafi", "RAG + QLoRA")]
+
+
 def style(ax, xlabel, ylabel):
     ax.set_xlabel(xlabel, color=TEXT, fontsize=9)
     ax.set_ylabel(ylabel, color=TEXT, fontsize=9)
@@ -48,45 +52,30 @@ def propagation_figure(name, metric):
     rows = [r for r in read(ROOT / "sonuclar" / "istatistik" / name / "yayilim.csv") if r["olcut"] == metric]
     clean = next((r for r in rows if r["kosul"] == "temiz"), None)
     fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=300)
-    ends = []
     for index, kosul in enumerate(["silme", "ekleme", "degistirme", "karma"]):
         group = sorted([r for r in rows if r["kosul"] == kosul], key=lambda r: num(r["gerceklesen_wer"]))
         if not group:
             continue
-        if clean:
-            group = [clean] + group
         x = [100 * num(r["gerceklesen_wer"]) for r in group]
         y = [num(r["ortalama"]) for r in group]
-        low = [num(r["ga_alt"]) for r in group]
-        high = [num(r["ga_ust"]) for r in group]
-        ax.fill_between(x, low, high, color=SERIES[index], alpha=0.15, linewidth=0)
+        ax.fill_between(x, [num(r["ga_alt"]) for r in group], [num(r["ga_ust"]) for r in group],
+                        color=SERIES[index], alpha=0.13, linewidth=0)
         ax.plot(x, y, color=SERIES[index], linewidth=2, marker="o", markersize=4, label=TYPE_LABELS[kosul])
-        ends.append([x[-1], y[-1], TYPE_LABELS[kosul], SERIES[index]])
-    # gerçek whisper çıktıları ayrı işaretle gösterilir
-    for kosul, marker, offset in (("asr_small", "s", (7, 6)), ("asr_medium", "D", (7, -12)),
-                                  ("asr_large-v3", "^", (-62, 8))):
+        if clean:  # temiz girdi referansın kendisidir (değer tanım gereği 1); ölçülen eğriden kesikli ayrılır
+            ax.plot([0, x[0]], [num(clean["ortalama"]), y[0]], color=SERIES[index], linewidth=1, linestyle=":")
+    if clean:
+        ax.plot([0], [num(clean["ortalama"])], marker="o", markersize=5, color=MUTED, linestyle="none",
+                label="Temiz girdi")
+    for kosul, marker in (("asr_small", "s"), ("asr_medium", "D"), ("asr_large-v3", "^")):
         row = next((r for r in rows if r["kosul"] == kosul), None)
         if row:
             x, y = 100 * num(row["gerceklesen_wer"]), num(row["ortalama"])
-            ax.errorbar(x, y, yerr=[[y - num(row["ga_alt"])], [num(row["ga_ust"]) - y]], fmt=marker,
-                        color=TEXT, markersize=6, capsize=2, linewidth=1, zorder=5)
-            ax.annotate("Whisper " + kosul.split("_")[1], (x, y), textcoords="offset points", xytext=offset,
-                        fontsize=7, color=TEXT, bbox={"boxstyle": "round,pad=0.15", "fc": "white", "ec": "none",
-                                                      "alpha": 0.8})
-    # doğrudan etiketler üst üste binmesin diye dikey olarak aralanır
-    ends.sort(key=lambda e: e[1])
-    span = (ax.get_ylim()[1] - ax.get_ylim()[0]) * 0.06
-    for i in range(1, len(ends)):
-        if ends[i][1] - ends[i - 1][1] < span:
-            ends[i][1] = ends[i - 1][1] + span
-    for x, y, label, color in ends:
-        ax.annotate(label, (x, y), textcoords="offset points", xytext=(6, 0), va="center", fontsize=7.5,
-                    color=TEXT)
-        ax.plot([x], [y], marker="o", markersize=0, color=color)
+            ax.errorbar(x, y, yerr=[[y - num(row["ga_alt"])], [num(row["ga_ust"]) - y]], fmt=marker, color=TEXT,
+                        markersize=6, capsize=2, linewidth=1, zorder=5, label="Whisper " + kosul.split("_")[1])
     style(ax, "Gerçekleşen kelime hata oranı, WER (%)", METRIC_LABELS.get(metric, metric))
-    ax.set_xlim(right=max(ax.get_xlim()[1], 40))
-    ax.legend(frameon=False, fontsize=7.5, loc="lower left")
-    fig.tight_layout()
+    ax.set_xlim(-1, 32)
+    fig.legend(*ax.get_legend_handles_labels(), frameon=False, fontsize=7.5, ncol=4, loc="upper center")
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     out = FIG_DIR / f"{name}_yayilim_{metric}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, facecolor="white")
@@ -120,8 +109,8 @@ def h4_figure(name, metric):
                     color=TEXT)
     style(ax, "Bozulan terim oranı (%) — kontrolde aynı sayıda terim dışı kelime",
           METRIC_LABELS.get(metric, metric))
-    ax.set_xlim(-5, 135)
-    ax.legend(frameon=False, fontsize=7.5, loc="lower left")
+    ax.set_xlim(-5, 142)
+    ax.set_xticks([0, 25, 50, 75, 100])
     fig.tight_layout()
     out = FIG_DIR / f"{name}_h4_{metric}.png"
     fig.savefig(out, facecolor="white")
@@ -173,7 +162,8 @@ def rtf_figure():
 
 def comparison_figure(name, metric, conditions):
     rows = [r for r in read(ROOT / "sonuclar" / "istatistik" / name / "karsilastirma.csv") if r["olcut"] == metric]
-    methods = sorted({r["yontem"] for r in rows})
+    names = dict(METHODS)
+    methods = [m for m, _ in METHODS if any(r["yontem"] == m for r in rows)]
     labels = [c[1] for c in conditions]
     width = 0.8 / (len(methods) + 1)
     fig, ax = plt.subplots(figsize=(6.8, 3.8), dpi=300)
@@ -193,7 +183,7 @@ def comparison_figure(name, metric, conditions):
                 errors_low.append(num(row["fark"]) - num(row["ga_alt"]))
                 errors_high.append(num(row["ga_ust"]) - num(row["fark"]))
         positions = [i + (m_index - len(methods) / 2) * width for i in range(len(conditions))]
-        ax.bar(positions, values, width=width * 0.92, color=SERIES[m_index], label=method,
+        ax.bar(positions, values, width=width * 0.92, color=SERIES[m_index], label="Baseline" if method == "baseline" else names[method],
                yerr=[errors_low, errors_high] if method != "baseline" else None, capsize=2,
                error_kw={"linewidth": 0.8, "ecolor": TEXT})
     ax.set_xticks(range(len(conditions)))
@@ -202,6 +192,36 @@ def comparison_figure(name, metric, conditions):
     ax.legend(frameon=False, fontsize=7.5, ncol=len(methods) + 1, loc="upper center", bbox_to_anchor=(0.5, 1.12))
     fig.tight_layout()
     out = FIG_DIR / f"{name}_karsilastirma_{metric}.png"
+    fig.savefig(out, facecolor="white")
+    plt.close(fig)
+    return out
+
+
+def fidelity_figure():
+    """çıktının ders metnine sadakati (ek analiz): getirilen materyal özetin konusunu kaydırıyor mu."""
+    rows = read(ROOT / "sonuclar" / "istatistik" / "ek_analiz" / "yontem.csv")
+    conditions = [("temiz", 0.0, "Temiz"), ("asr_large-v3", None, "large-v3"), ("asr_small", None, "small"),
+                  ("karma", 0.1, "Karma %10"), ("karma", 0.3, "Karma %30"), ("terim", 1.0, "Terim %100")]
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.4), dpi=300)
+    panels = (("kaynak_destegi", "Ders metninde geçen kelime oranı\n(yüksek iyi)"),
+              ("konu_disi_terim", "Derste geçmeyen terim oranı\n(düşük iyi)"))
+    for ax, (metric, label) in zip(axes, panels):
+        for index, (method, title) in enumerate(METHODS):
+            values = []
+            for kosul, level, _ in conditions:
+                row = next(r for r in rows if r["olcut"] == metric and r["kosul"] == kosul and num(r["seviye"]) == level
+                           and r["yontem"] == (method if index else "rag_telafi"))
+                values.append(num(row["yontem_ort" if index else "baseline"]))
+            ax.plot(values, range(len(conditions)), marker="osD^"[index], markersize=6, linestyle="none",
+                    color=SERIES[index], label=title, alpha=0.9)
+        style(ax, label, "")
+        ax.set_yticks(range(len(conditions)), [c[2] for c in conditions])
+        ax.set_ylim(len(conditions) - 0.5, -0.5)
+    axes[1].set_xlim(left=0)
+    axes[1].set_yticklabels([])
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, fontsize=8, ncol=4, loc="upper center")
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    out = FIG_DIR / "sadakat.png"
     fig.savefig(out, facecolor="white")
     plt.close(fig)
     return out
@@ -226,6 +246,8 @@ def main():
             for metric in ("gumus_chrf", "gumus_terim_koruma"):
                 if metric in args.olcut:
                     print(comparison_figure(args.girdi, metric, conditions))
+    if (ROOT / "sonuclar" / "istatistik" / "ek_analiz" / "yontem.csv").exists():
+        print(fidelity_figure())
 
 
 if __name__ == "__main__":

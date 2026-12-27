@@ -118,6 +118,8 @@ def step_analiz():
         if ablations:
             run("kod/deney/istatistik.py", "--girdi", "rag_telafi", "--olcut", *metrics,
                 "--karsilastir", *ablations)
+        if len(others) == 3:
+            run("kod/deney/ek_analiz.py")
         run("kod/deney/grafikler.py", "--girdi", "baseline_yayilim", "--olcut", *metrics)
 
 

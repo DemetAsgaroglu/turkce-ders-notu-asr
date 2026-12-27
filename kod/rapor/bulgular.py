@@ -17,6 +17,10 @@ LEVELS = [0.05, 0.1, 0.15, 0.2, 0.3]
 GENERAL = ["silme", "ekleme", "degistirme", "karma"]
 
 
+def ci(low, high, digits=3):
+    return f"[{fmt(low, digits)}; {fmt(high, digits)}]"
+
+
 def asr_table():
     gold, speed = veri.gold_summary(), veri.rtf()
     if not gold:
@@ -36,13 +40,13 @@ def h1_h2_text():
     if not a or not b:
         return None
     lv = a["large-v3"]
-    return (f"İngilizce ve Türkçe terim THO farkı (large-v3) {fmt(lv['dil_farki'], 1, pct=True)} puan "
-            f"(%95 GA {fmt(lv['dil_farki_alt'], 1, pct=True)}–{fmt(lv['dil_farki_ust'], 1, pct=True)}); "
-            f"terim yoğunluğu yüksek/düşük bölüm farkı {fmt(lv['yogunluk_farki'], 1, pct=True)} puan "
-            f"(%95 GA {fmt(lv['yogunluk_farki_alt'], 1, pct=True)}–{fmt(lv['yogunluk_farki_ust'], 1, pct=True)}). "
-            f"small→large-v3 göreli iyileşme WER'de {fmt(b['wer_iyilesme'], 1, pct=True)}, THO'da "
-            f"{fmt(b['tho_iyilesme'], 1, pct=True)} (fark {fmt(b['fark'], 1, pct=True)} puan, %95 GA "
-            f"{fmt(b['fark_alt'], 1, pct=True)}–{fmt(b['fark_ust'], 1, pct=True)}).")
+    pct = lambda r, key: fmt(r[key], 1, pct=True)
+    return (f"İngilizce ve Türkçe terim THO farkı (large-v3) {pct(lv, 'dil_farki')} puandır "
+            f"(%95 GA [{pct(lv, 'dil_farki_alt')}; {pct(lv, 'dil_farki_ust')}]); İngilizce terim yoğunluğu yüksek ve düşük "
+            f"bölümler arasındaki fark {pct(lv, 'yogunluk_farki')} puandır "
+            f"(%95 GA [{pct(lv, 'yogunluk_farki_alt')}; {pct(lv, 'yogunluk_farki_ust')}]). small modelinden large-v3'e göreli "
+            f"iyileşme WER'de %{pct(b, 'wer_iyilesme')}, THO'da %{pct(b, 'tho_iyilesme')} olmuştur (fark {pct(b, 'fark')} puan, "
+            f"%95 GA [{pct(b, 'fark_alt')}; {pct(b, 'fark_ust')}]).")
 
 
 def calibration_table():
@@ -74,8 +78,10 @@ def propagation_matrix(name, metric):
     for kosul in ("asr_small", "asr_medium", "asr_large-v3"):
         r = cell.get((kosul, 0))
         if r:
-            out.append([f"{KOSUL_AD[kosul]} (WER %{fmt(r['gerceklesen_wer'], 1, pct=True)})",
-                        fmt(r["ortalama"], 3), "", "", "", ""])
+            line = [f"{KOSUL_AD[kosul]} (WER %{fmt(r['gerceklesen_wer'], 1, pct=True)})", "", "", "", "", ""]
+            nearest = min(range(len(LEVELS)), key=lambda i: abs(LEVELS[i] - veri.num(r["gerceklesen_wer"])))
+            line[nearest + 1] = fmt(r["ortalama"], 3)  # gerçek çıktı en yakın wer sütununa yazılır
+            out.append(line)
     return ["Hata türü", "%5", "%10", "%15", "%20", "%30"], out
 
 
@@ -102,7 +108,7 @@ def h3_table(name, metric):
         if r["n"] in ("0", ""):
             continue
         out.append([KOSUL_AD.get(r["kosul"], r["kosul"]), r["n"], fmt(r["spearman_rho"], 2), pfmt(r["spearman_p"]),
-                    fmt(r["egim_10puan_wer"], 3, sign=True), f"{fmt(r['egim_ga_alt'], 3)}–{fmt(r['egim_ga_ust'], 3)}"])
+                    fmt(r["egim_10puan_wer"], 3, sign=True), ci(r["egim_ga_alt"], r["egim_ga_ust"])])
     return ["Tür", "n", "Spearman ρ", "p", "Eğim / 10 puan WER", "%95 GA"], out
 
 
@@ -113,7 +119,7 @@ def h4_table(name, metric):
     out = []
     for r in rows:
         out.append([f"%{veri.num(r['seviye']) * 100:g}", r["parca"], fmt(r["terim_kaybi_eksi_kontrol_kaybi"], 3, sign=True),
-                    f"{fmt(r['ga_alt'], 3)}–{fmt(r['ga_ust'], 3)}", pfmt(r["wilcoxon_p"]), fmt(r["etki_r"], 2),
+                    ci(r["ga_alt"], r["ga_ust"]), pfmt(r["wilcoxon_p"]), fmt(r["etki_r"], 2),
                     pfmt(r["holm_p"])])
     return ["Seviye", "Parça", "Terim kaybı − kontrol kaybı", "%95 GA", "Wilcoxon p", "r", "Holm p"], out
 
@@ -132,7 +138,7 @@ def methods_table(name="baseline_yayilim", metrics=("gumus_chrf", "gumus_terim_k
         label = KOSUL_AD.get(r["kosul"], r["kosul"]) + (f" %{level * 100:g}" if level else "")
         out.append([YONTEM_AD.get(r["yontem"], r["yontem"]), label, OLCUT_AD.get(r["olcut"], r["olcut"]), r["parca"],
                     fmt(r["baseline"], 3), fmt(r["yontem_ort"], 3), fmt(r["fark"], 3, sign=True),
-                    f"{fmt(r['ga_alt'], 3)}–{fmt(r['ga_ust'], 3)}", pfmt(r["holm_p"])])
+                    ci(r["ga_alt"], r["ga_ust"]), pfmt(r["holm_p"])])
     return ["Yöntem", "Koşul", "Ölçüt", "n", "Baseline", "Yöntem", "Fark", "%95 GA", "Holm p"], out
 
 
@@ -184,3 +190,119 @@ def extractive_summary():
             f"{fmt(karma['ortalama'])}'e iner. Gerçek large-v3 çıktısı (WER %{fmt(large['gerceklesen_wer'], 1, pct=True)}) "
             f"{fmt(large['ortalama'])} verir. Silme ve ekleme ise kelime konumlarını kaydırdığı için seçilen pencereleri "
             f"değiştirir ve %5'te bile ROUGE-L'yi ~0,64'e düşürür; bu, ekstraktif yöntemin konum duyarlılığının bir sonucudur.")
+
+
+# ---------------- metin içinde kullanılan tekil değerler ----------------
+def prop(metric, kosul, level=None, digits=3, name="baseline_yayilim"):
+    row = veri.propagation_value(name, metric, kosul, level)
+    return fmt(row["ortalama"], digits) if row else "–"
+
+
+def _pick(rows, **want):
+    for r in rows or []:
+        if all((veri.num(r[k]) == v if isinstance(v, float) else r[k] == v) for k, v in want.items()):
+            return r
+    raise KeyError(want)
+
+
+def h4_value(metric, level):
+    r = _pick(veri.h4("baseline_yayilim", metric), seviye=level)
+    return f"{fmt(r['terim_kaybi_eksi_kontrol_kaybi'], 3)} (%95 GA {ci(r['ga_alt'], r['ga_ust'])}, Holm p {plt(r['holm_p'])})"
+
+
+def plt(p):
+    text = pfmt(p)
+    return text if text.startswith("<") else "= " + text
+
+
+def slope(metric, kosul, clean=True):
+    if clean:
+        r = _pick(veri.h3("baseline_yayilim", metric), kosul=kosul)
+        return f"{fmt(r['egim_10puan_wer'], 3)} (%95 GA {ci(r['egim_ga_alt'], r['egim_ga_ust'])})"
+    r = _pick(veri.stats("ek_analiz", "h3_temizsiz"), olcut=metric, kosul=kosul)
+    return f"{fmt(r['egim_10puan_wer'], 3)} (%95 GA {ci(r['ga_alt'], r['ga_ust'])}, p {plt(r['p'])})"
+
+
+SADAKAT = [("kaynak_destegi", "Kaynak desteği"), ("konu_disi_terim", "Konu dışı terim"), ("kendi_chrf", "Kendi temiz çıktısına chrF++")]
+KOSULLAR = [("temiz", 0.0, "Temiz"), ("asr_large-v3", None, "Whisper large-v3"), ("asr_medium", None, "Whisper medium"),
+            ("asr_small", None, "Whisper small"), ("karma", 0.1, "Karma %10"), ("karma", 0.2, "Karma %20"),
+            ("karma", 0.3, "Karma %30"), ("terim", 0.5, "Terim %50"), ("terim", 1.0, "Terim %100")]
+
+
+def fidelity_table(metric, conditions=KOSULLAR):
+    """satır: koşul; hücre: yöntem ortalaması, * baseline'dan Holm p<0,05 ile farklı."""
+    rows = [r for r in veri.stats("ek_analiz", "yontem") or [] if r["olcut"] == metric]
+    if not rows:
+        return None
+    out = []
+    for kosul, level, label in conditions:
+        line = [label]
+        for method in YONTEM_AD:
+            r = next((r for r in rows if r["yontem"] == method and r["kosul"] == kosul and veri.num(r["seviye"]) == level), None)
+            if r is None:
+                line = None
+                break
+            if len(line) == 1:
+                line.append(fmt(r["baseline"], 3))
+            star = "*" if (veri.num(r["holm_p"]) if veri.num(r["holm_p"]) is not None else 1) < 0.05 else ""
+            line.append(fmt(r["yontem_ort"], 3) + star)
+        if line:
+            out.append(line)
+    return ["Koşul", "Baseline", "RAG", "QLoRA", "RAG+QLoRA"], out
+
+
+def planned_table(metric, conditions=KOSULLAR[1:]):
+    """planlanan karşılaştırma (gümüş referans = baseline'ın temiz çıktısı), aynı biçimde."""
+    rows = veri.comparison("baseline_yayilim", metric)
+    if not rows:
+        return None
+    out = []
+    for kosul, level, label in conditions:
+        line = [label]
+        for method in YONTEM_AD:
+            r = next(r for r in rows if r["yontem"] == method and r["kosul"] == kosul and veri.num(r["seviye"]) == level)
+            if len(line) == 1:
+                line.append(fmt(r["baseline"], 3))
+            line.append(fmt(r["yontem_ort"], 3) + ("*" if (veri.num(r["holm_p"]) or 0) < 0.05 else ""))
+        out.append(line)
+    return ["Koşul", "Baseline", "RAG", "QLoRA", "RAG+QLoRA"], out
+
+
+def h3_dual_table(metrics=("gumus_rougeL", "gumus_chrf", "gumus_bertscore", "gumus_terim_koruma", "gumus_soru_benzerlik")):
+    """karma hata için eğim: temiz nokta dahil ve hariç."""
+    out = []
+    for m in metrics:
+        a = _pick(veri.h3("baseline_yayilim", m), kosul="karma")
+        b = _pick(veri.stats("ek_analiz", "h3_temizsiz"), olcut=m, kosul="karma")
+        out.append([OLCUT_AD[m], fmt(a["spearman_rho"], 2), fmt(a["egim_10puan_wer"], 3), fmt(b["egim_10puan_wer"], 3),
+                    ci(b["ga_alt"], b["ga_ust"])])
+    return ["Ölçüt", "ρ", "Eğim (temiz dahil)", "Eğim (temiz hariç)", "%95 GA (temiz hariç)"], out
+
+
+def h4_group_table(metric="gumus_chrf"):
+    rows = [r for r in veri.stats("ek_analiz", "h4_ayrim") or [] if r["olcut"] == metric]
+    return ["Grup", "Seviye", "Parça", "Ek kayıp", "%95 GA", "p (düzeltmesiz)"], [
+        [{"test": "Test (tümü)"}.get(r["grup"], r["grup"]), f"%{veri.num(r['seviye']) * 100:g}", r["parca"],
+         fmt(r["terim_ek_kaybi"], 3), ci(r["ga_alt"], r["ga_ust"]), pfmt(r["wilcoxon_p"])] for r in rows]
+
+
+def ablation_matrix(metric):
+    """satır: koşul; sütun: RAG (k=5) ve ablation'lar."""
+    rows = veri.comparison("rag_telafi", metric)
+    names = [("abl_bm25", "BM25"), ("abl_yalniz_materyal", "Yalnız materyal"), ("abl_yalniz_terim", "Yalnız terim"),
+             ("abl_k1", "k=1"), ("abl_k3", "k=3")]
+    out = []
+    for kosul, level, label in (("asr_large-v3", None, "Whisper large-v3"), ("karma", 0.2, "Karma %20"), ("terim", 1.0, "Terim %100")):
+        line = [label]
+        for key, _ in names:
+            r = next(r for r in rows if r["yontem"] == key and r["kosul"] == kosul and veri.num(r["seviye"]) == level)
+            if len(line) == 1:
+                line.append(fmt(r["baseline"], 3))
+            line.append(fmt(r["yontem_ort"], 3) + ("*" if (veri.num(r["holm_p"]) if veri.num(r["holm_p"]) is not None else 1) < 0.05 else ""))
+        out.append(line)
+    return ["Koşul", "RAG (tam)"] + [n for _, n in names], out
+
+
+def repair(group):
+    r = _pick(veri.stats("ek_analiz", "terim_onarim"), grup=group)
+    return r["kaybolan_terim"], r["onarilan"], fmt(r["oran"], 0, pct=True)

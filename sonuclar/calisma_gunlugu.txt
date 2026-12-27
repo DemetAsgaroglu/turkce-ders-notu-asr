@@ -1,0 +1,40 @@
+/usr/bin/python3 kod/rag/materyal_indir.py
+/usr/bin/python3 kod/deney/calistir.py --yontem baseline --kume yayilim --hizli
+/usr/bin/python3 kod/veri/referans_hazirla.py
+/usr/bin/python3 kod/lora/hedef_uret.py
+/usr/bin/python3 kod/lora/egit.py --cikti modeller/lora/r16 --epoch 1
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume secim --k 1 --ad rag_k1_secim
+/usr/bin/python3 kod/deney/degerlendir.py --girdi rag_k1_secim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume secim --k 3 --ad rag_k3_secim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume telafi --k 3
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume ablation --k 3 --getirici bm25 --ad abl_bm25
+/usr/bin/python3 kod/rag/materyal_indir.py
+/usr/bin/python3 kod/deney/calistir.py --yontem baseline --kume yayilim --hizli
+/usr/bin/python3 kod/veri/referans_hazirla.py
+/usr/bin/python3 kod/lora/hedef_uret.py
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume secim --k 1 --ad rag_k1_secim
+/usr/bin/python3 kod/deney/degerlendir.py --girdi rag_k1_secim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume secim --k 3 --ad rag_k3_secim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume telafi --k 3
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume ablation --k 3 --getirici bm25 --ad abl_bm25
+/usr/bin/python3 kod/deney/calistir.py --yontem baseline --kume yayilim --hizli
+/usr/bin/python3 kod/veri/referans_hazirla.py
+/usr/bin/python3 kod/lora/hedef_uret.py
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume secim --k 1 --ad rag_k1_secim
+/usr/bin/python3 kod/deney/degerlendir.py --girdi rag_k1_secim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume secim --k 3 --ad rag_k3_secim
+/usr/bin/python3 kod/deney/degerlendir.py --girdi rag_k3_secim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume secim --k 5 --ad rag_k5_secim
+/usr/bin/python3 kod/deney/degerlendir.py --girdi rag_k5_secim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume telafi --k 5
+/usr/bin/python3 kod/deney/calistir.py --yontem lora --kume telafi --adaptor modeller/lora/r16/final
+/usr/bin/python3 kod/deney/calistir.py --yontem rag_lora --kume telafi --k 5 --adaptor modeller/lora/r16/final
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume ablation --k 5 --getirici bm25 --ad abl_bm25
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume ablation --k 5 --baglam materyal --ad abl_yalniz_materyal
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume ablation --k 5 --baglam terim --ad abl_yalniz_terim
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume ablation --k 1 --ad abl_k1
+/usr/bin/python3 kod/deney/calistir.py --yontem rag --kume ablation --k 3 --ad abl_k3
+/usr/bin/python3 kod/deney/degerlendir.py --girdi abl_yalniz_terim rag_k5_secim rag_k3_secim lora_telafi baseline_yayilim abl_yalniz_materyal rag_telafi abl_bm25 rag_lora_telafi rag_k1_secim abl_k3 abl_k1 --bertscore
+/usr/bin/python3 kod/deney/istatistik.py --girdi baseline_yayilim --olcut gumus_rougeL gumus_chrf gumus_bertscore gumus_terim_koruma hao soru_gecerli gumus_soru_benzerlik --karsilastir rag_telafi lora_telafi rag_lora_telafi
+/usr/bin/python3 kod/deney/istatistik.py --girdi rag_telafi --olcut gumus_rougeL gumus_chrf gumus_bertscore gumus_terim_koruma hao soru_gecerli gumus_soru_benzerlik --karsilastir abl_yalniz_terim abl_yalniz_materyal abl_bm25 abl_k3 abl_k1
+/usr/bin/python3 kod/deney/grafikler.py --girdi baseline_yayilim --olcut gumus_rougeL gumus_chrf gumus_bertscore gumus_terim_koruma hao soru_gecerli gumus_soru_benzerlik

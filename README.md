@@ -40,7 +40,7 @@ Ses dosyaları depoda tutulmaz, indirme betiğiyle alınır.
 
 ## Kurulum
 
-PyTorch CUDA sürümü kendi adresinden kurulur, sonra diğer paketler kurulur. NVIDIA GPU gerekir, deneyler RTX 4060 (8 GB) üzerinde yapıldı.
+PyTorch CUDA sürümü kendi adresinden kurulur, sonra diğer paketler kurulur. NVIDIA GPU gerekir, ASR RTX 4060 (8 GB), final LLM deneyleri Kaggle'da Tesla T4 (16 GB) üzerinde yapıldı.
 
 ```
 python -m venv venv
@@ -153,4 +153,18 @@ small ve medium koşularının bir bölümünde GPU başka bir işle paylaşıld
 python kod/rapor/belge_uret.py --masaustu
 ```
 
-Teknik rapor, makale (docx + pdf) ve sunum `rapor/final/` klasörüne, `--masaustu` ile ayrıca `Masaüstü/NLP_Final_Projesi` klasörüne yazılır. Sayılar sonuç dosyalarından okunur; GPU deneyleri bitmeden üretilen belgelerde ilgili yerler sarı "BEKLİYOR" kutusuyla gösterilir. Windows'ta `CALISTIR.bat` kurulum, testler, tüm deneyler ve belge üretimini tek seferde yapar.
+Teknik rapor, makale (docx + pdf) ve sunum `rapor/final/` klasörüne, `--masaustu` ile ayrıca `Masaüstü/NLP_Final_Projesi` klasörüne yazılır. Sayılar sonuç dosyalarından okunur; Windows'ta `CALISTIR.bat` kurulum, testler, tüm deneyler ve belge üretimini tek seferde yapar.
+
+### Final sonuçları (özet)
+
+| Hipotez | Sonuç |
+|---|---|
+| H1: İngilizce terimlerde THO daha yüksek | Terim dili düzeyinde desteklendi |
+| H2: Büyük modelin THO kazancı WER'den sınırlı | Desteklenmedi (THO %47, WER %25,7 iyileşti) |
+| H3: WER arttıkça kalite düşer | Desteklendi |
+| H4: Terim hatası, eşit sayıda terim dışı hatadan zararlı | Desteklendi |
+| H5: Materyal-RAG ve QLoRA kaliteyi artırır | Desteklenmedi: RAG özetleri dersten uzaklaştırdı, QLoRA anlamlı fark yaratmadı |
+
+LLM deneyleri kısaltılmış düzenle (`python kod/deneyleri_calistir.py --hizli`) çalıştırıldı: silme, ekleme ve değiştirme tek seed ve üç seviye; karma, terim ve terim dışı koşullar üç seed; QLoRA 1 epoch. Kaggle defterleri `notebooks/final_deneyler_kaggle*.ipynb` dosyalarıdır. `kod/deney/ek_analiz.py` sonuçlar görüldükten sonra eklenen keşifsel analizleri üretir.
+
+Tamamlanmayanlar: 24 referans özetin insan doğrulaması (`veri/referans_ozet/kilavuz.md`) ve uçtan uca demonun çalıştırılması (`kod/demo/demo.py`).

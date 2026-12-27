@@ -106,3 +106,12 @@ Gerçek ders slaytları bulunamadı:
 - Murat Özalp'in GitHub hesabında bu derslere ait slayt bulunamadı.
 
 Bu nedenle yöntem **Slayt-RAG olarak raporlanmaz**. Yerine **Materyal-RAG** kullanılır: konuyla ilgili açık lisanslı (CC BY-SA 4.0) Vikipedi ve Vikikitap metinleri. Sayfalar yalnızca video başlıklarındaki konulara göre seçilmiştir. Gerçek slaytlar bulunursa `veri/materyal/` klasörüne eklenip aynı kodla gerçek Slayt-RAG deneyi yapılabilir.
+
+## 10. Uygulamada plandan sapmalar
+
+Bu bölüm deneyler tamamlandıktan sonra eklenmiştir.
+
+1. **Kısaltılmış düzen:** Hesaplama süresi nedeniyle silme, ekleme ve değiştirme yalnızca seed 42 ve WER %10, 20, 30 ile çalıştırıldı (1248 koşul). Karma, terim ve terim dışı koşullar planlandığı gibidir. QLoRA 1 epoch eğitildi. Bu karar sonuçlar görülmeden alındı.
+2. **RAG'in yeniden çalıştırılması:** İlk çalıştırmada 14 sayfanın 6'sı inmedi (iki yanlış sayfa adı, dört HTTP 429). RAG deneylerinin tamamı, sonuçlarına bakılmadan, 35 sayfalık tam materyalle yeniden yapıldı.
+3. **Ek ölçütler (keşifsel):** Gümüş referans baseline'ın kendi çıktısı olduğu için yöntem karşılaştırmasında baseline'ı kayırır. Bu, sonuçlar incelenirken fark edildi. Kaynak desteği, konu dışı terim oranı ve yöntemin kendi temiz çıktısına benzerliği sonradan eklendi. H5 kararı planlanan karşılaştırmaya dayanır.
+4. **H3'ün temiz nokta olmadan yinelenmesi:** Temiz girdide benzerlik tanım gereği 1'dir ve eğimi büyütür. Eğim bu nokta çıkarılarak da hesaplandı.
