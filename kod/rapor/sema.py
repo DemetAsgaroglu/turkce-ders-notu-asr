@@ -56,7 +56,7 @@ def experiment_flow():
     ax.set_ylim(0, 2.4)
     ax.axis("off")
     steps = [("Parçalama\n24 parça (18 test)", GREY), ("Enjeksiyon\n6 tür × seviye\n× 3 seed", ORANGE),
-             ("Üretim\nbaseline / RAG /\nLoRA / RAG+LoRA", GREEN), ("Ölçüm\ngümüş + insan\nreferans", BLUE),
+             ("Üretim\nbaseline / RAG /\nLoRA / RAG+LoRA", GREEN), ("Ölçüm\ngümüş + kontrollü\nreferans", BLUE),
              ("İstatistik\nbootstrap GA,\nWilcoxon + Holm", BLUE), ("Grafik ve\ntablolar", GREY)]
     w = 1.6
     for i, (text, color) in enumerate(steps):

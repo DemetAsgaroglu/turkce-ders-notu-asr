@@ -141,7 +141,7 @@ def developments():
             "Yeni: `kod/deney/istatistik.py`.",
             "2000 bootstrap tekrarı, seed 42, α=0,05.",
             "Ekstraktif sonuçlarla uçtan uca çalıştırıldı.",
-            "H3 ve H4 desteklendi, H5 desteklenmedi (Bölüm 4).",
+            "H3 desteklendi ama etki küçük, H4 kısmen desteklendi, H5 desteklenmedi (Bölüm 4).",
         ]),
         ("Profesyonel grafikler", [
             "Vize raporunda grafik yoktu.",
@@ -156,18 +156,20 @@ def developments():
             "Görsel olarak incelendi; çakışan etiketler düzeltildi.",
             "Şekiller Bölüm 4'te.",
         ]),
-        ("İnsan referans özetleri hazırlama süreci", [
+        ("Kontrol edilmiş referans özetler ve sorular", [
             "Referans olarak temiz transkriptten üretilen model çıktısı (gümüş referans) kullanılıyordu.",
-            "Gümüş referans mutlak kaliteyi değil yalnızca değişimi ölçer.",
-            "24 parça için referans tablosu (`referanslar.tsv`), yazım kılavuzu ve durum alanı (bekliyor / dogrulandi).",
-            "İnsan referansı olmadan \"özet iyi mi?\" sorusu yanıtlanamaz.",
-            "İnsan, ders metnini okuyup özet ve soruları Excel dosyasına (`referans_ozetler.xlsx`) kendisi yazar; `referans_excel.py --aktar` bunları tabloya `durum=dogrulandi` olarak geçirir. Değerlendirme yalnızca doğrulanmış satırları kullanır.",
-            "–", "–", "–",
-            "csv.",
-            "Yeni: `kod/veri/referans_hazirla.py`, `veri/referans_ozet/kilavuz.md`, `referanslar.tsv`.",
-            "–",
-            "Hiçbir satırın otomatik olarak doğrulanmadığı denetlendi.",
-            "Şu an 24 satırın tamamı `bekliyor` durumundadır; insan doğrulaması proje sahibi tarafından yapılmalıdır.",
+            "Gümüş referans mutlak kaliteyi değil yalnızca değişimi ölçer ve yöntem karşılaştırmasında baseline'ı kayırır.",
+            "24 parçanın her biri için bir özet ve 3 soru içeren, hiçbir yöntemin çıktısı olmayan ikinci bir referans.",
+            "\"Özet gerçekten iyi mi?\" ve \"RAG gerçekten kötü mü?\" soruları tarafsız bir referans olmadan yanıtlanamaz.",
+            "Taslaklar yapay zekâ ile yazıldı, iki kişi ders metniyle karşılaştırarak kontrol etti. Excel dosyası `referans_excel.py --aktar` ile `referanslar.tsv` tablosuna geçirildi; değerlendirme yalnızca `durum=dogrulandi` satırlarını kullanır.",
+            "Aynı ölçütler ve aynı testler (ROUGE-L, chrF++, terim koruma, soru benzerliği; Wilcoxon + Holm).",
+            "Her çıktı, kendi parçasının kontrol edilmiş özetiyle karşılaştırılır; yöntemler parça bazında eşleştirilir.",
+            "Sıfırdan insan yazımı daha güçlü olurdu ama zaman alıcıdır. Taslak + insan kontrolü yaygın bir uzlaşmadır; açıkça belirtilmelidir.",
+            "openpyxl, csv.",
+            "Yeni: `kod/veri/referans_excel.py`, `kod/veri/referans_hazirla.py`, `kod/deney/kontrollu_referans.py`, `veri/referans_ozet/`.",
+            "24 parça (18 test), parça başına 1 özet ve 3 soru.",
+            "Excel'den aktarma denendi; ders metinlerinin değişmediği denetlendi. Kontrol edenler arası uyum ölçülmedi.",
+            "RAG'in zararı doğrulandı, QLoRA yine etkisiz. H3 ve H4 etkileri gümüş referanstakinden çok daha küçük (Bölüm 4.4–4.6).",
         ]),
         ("Konuşmacıdan bağımsız ayrım", [
             "Kanal düzeyinde geliştirme/test ayrımı vardı.",
@@ -212,8 +214,8 @@ def developments():
             "Her aşamanın süresi ölçülür ve `islem_hatti_rtf.csv` dosyasına yazılır.",
             "–", "–", "–", "yt-dlp, faster-whisper, transformers.",
             "Yeni: `kod/demo/demo.py`.",
-            "Varsayılan: large-v3, 5:00–7:15 arası.", "Ses okuma, kesme, süreç ayrımı ve çıktı yazımı sahte modellerle denendi. Gerçek modellerle henüz çalıştırılmadı; kişisel bilgisayarda `DEMO.bat` ile çalıştırılır.",
-            ("Demo çıktısı `sonuclar/demo/` klasöründe." if veri.demo_note() else "**Bekliyor.** Komut Bölüm 5.5'te; tek seferlik ve birkaç dakikalık bir iştir."),
+            "Varsayılan: large-v3, 5:00–7:15 arası.", "RTX 4060'lı Windows bilgisayarda gerçek modellerle (Whisper large-v3 ve Qwen3-4B) hatasız çalıştı; tekrar için `DEMO.bat`.",
+            "135 saniyelik ses 50,8 saniyede ders notuna dönüştü (RTF 0,376; model yükleme hariç). Çıktı `sonuclar/demo/EEFm-EhVjTk_300.md` (Bölüm 4.8).",
         ]),
         ("Orkestratör, Colab defteri ve LLM'siz taban çizgisi", [
             "Deneyler elle tek tek çalıştırılıyordu.",
@@ -459,7 +461,8 @@ def section4(doc):
               "sayılabilir. Analizlerde bu yüzden hedef değil gerçekleşen WER kullanılır.", align="justify")
 
     note_box(doc, "Sonuçların özeti:", "**H1** terim dili düzeyinde desteklendi. **H2** desteklenmedi (beklentinin tersi). "
-             "**H3** desteklendi: hata arttıkça kalite düşüyor. **H4** desteklendi: terim hataları daha zararlı. **H5** "
+             "**H3** desteklendi: hata arttıkça çıktı değişiyor, referansa göre kayıp ise küçük. **H4** kısmen desteklendi: terim "
+             "hataları çıktıyı daha fazla değiştiriyor ve özetten terimleri siliyor, genel benzerlikteki ek zarar anlamlı değil. **H5** "
              "desteklenmedi: RAG özetleri dersten uzaklaştırdı, QLoRA fark yaratmadı.")
 
     doc.add_heading("4.4 Hata yayılımı (H3)", 2)
@@ -478,6 +481,11 @@ def section4(doc):
     para(doc, "Gerçek Whisper çıktıları yapay karma eğrinin biraz altındadır; yani yapay hata gerçek hatanın etkisini biraz "
               "küçük gösterir. HAO'nun düşük olması (karma %2–4, Whisper %7–12) modelin yanlış kelimelerin çoğunu "
               "kopyalamadığını gösterir.", align="justify")
+    table(doc, *B.checked_h3_table(), caption="Kontrol edilmiş referansa göre karma hatanın eğimi (24 parça)")
+    para(doc, "**Kontrol edilmiş referansa göre** kayıp çok daha küçüktür: chrF++ temiz girdide "
+              f"{B.checked_level('temiz', None)}, %30 karma hatada {B.checked_level('karma', 0.3)}, gerçek large-v3 çıktısında "
+              f"{B.checked_level('asr_large-v3', None)}. Eğim anlamlıdır ama gümüş referanstakinin beşte biri kadardır. Yani hata, "
+              "modelin ne yazdığını çok değiştiriyor, yazdığının doğruya yakınlığını az değiştiriyor.", align="justify")
     para(doc, "**LLM'siz taban çizgisi.** " + (B.extractive_summary() or ""), align="justify")
     figure(doc, veri.fig("ekstraktif_yayilim_yayilim_gumus_rougeL.png"), "Şekil 4.3. Ekstraktif yöntemde yayılım (ROUGE-L).", 12)
 
@@ -489,6 +497,10 @@ def section4(doc):
               "dört seviyede de anlamlıdır; %25 seviyesinde ROUGE-L ve BERTScore'da anlamlı değildir. Terim koruma ölçütü "
               "bozulan terimleri doğrudan saydığı için H4'e kanıt sayılmadı.", align="justify")
     table(doc, *B.h4_group_table(), size=8.5, caption="Tablo 4.6. H4'ün test kümesinde ve konuşmacı bazında yinelenmesi (chrF++)")
+    table(doc, *B.checked_h4_table(), caption="H4, kontrol edilmiş referansa göre ek kayıp (* Holm p<0,05)")
+    para(doc, "**Kontrol edilmiş referansa göre** terim hatasının ek zararı ROUGE-L ve chrF++'ta düzeltmeden sonra anlamlı "
+              "değildir. Terim korumada %75 ve %100, soru benzerliğinde %100 seviyesinde anlamlıdır. Bu yüzden H4 \"kısmen "
+              "desteklendi\" diye raporlanır.", align="justify")
     real, fake = B.repair("gercek_whisper"), B.repair("yapay_terim_100")
     para(doc, f"**Terim onarımı.** Whisper çıktısında hiç doğru geçmeyen {real[0]} terimden yalnızca {real[1]} tanesi (%{real[2]}) "
               f"özet veya sorularda doğru yazıldı. Yapay terim hatasında bu {fake[1]}/{fake[0]} (%{fake[2]}). Yani gerçek terim "
@@ -503,14 +515,19 @@ def section4(doc):
     for metric in ("gumus_chrf", "gumus_bertscore", "gumus_terim_koruma", "hao"):
         table(doc, *B.planned_table(metric), size=8.5, caption=f"Telafi yöntemleri: {B.OLCUT_AD[metric]} (18 test parçası)")
     figure(doc, veri.fig("baseline_yayilim_karsilastirma_gumus_chrf.png"), "Şekil 4.5. Yöntem karşılaştırması (chrF++; çubuklar farkın %95 GA'sı).", 14)
-    note_box(doc, "Ölçüm yanlılığı:", "Referans baseline'ın kendi çıktısı olduğu için bu karşılaştırma baseline'ı kayırır. RAG "
+    for metric in ("chrf", "rougeL", "terim_koruma", "soru_benzerlik"):
+        table(doc, *B.checked_table(metric), size=8.5, caption=f"Kontrol edilmiş referansa göre: {B.REF_AD[metric]} (18 test parçası)")
+    para(doc, "**Kontrol edilmiş referansla sonuç değişmedi:** chrF++'ta RAG ve RAG+QLoRA, temiz girdi dahil, small dışındaki "
+              "bütün koşullarda anlamlı biçimde daha düşük; QLoRA hiçbir koşulda farklı değil. Yani RAG'in düşük puanı yalnızca "
+              "ölçüm yanlılığı değilmiş.", align="justify")
+    note_box(doc, "Ölçüm yanlılığı:", "Gümüş referans baseline'ın kendi çıktısı olduğu için bu karşılaştırma baseline'ı kayırır. RAG "
              "temiz girdide bile farklı ifade kullandığından düşük puan alır. Bu sorun sonuçlar incelenirken fark edildi ve "
              "referansa dayanmayan üç ölçüt eklendi. Sonradan eklendikleri için **keşifsel** olarak raporlanır.", color="FDECEA")
     figure(doc, veri.fig("sadakat.png"), "Şekil 4.6. Özetlerin ders metnine sadakati (18 test parçası).", 15)
     for metric, label in B.SADAKAT:
         table(doc, *B.fidelity_table(metric), size=8.5, caption=f"Ek analiz: {label}")
     para(doc, "**RAG:** Özetlerde ders metninde geçen kelimelerin oranı gürültülü koşullarda 9–15 puan azaldı, derste hiç "
-              "geçmeyen terimlerin payı %5–11'den %22–32'ye çıktı. Yani düşüşün bir kısmı ölçüm yanlılığı, bir kısmı gerçek: "
+              "geçmeyen terimlerin payı %5–11'den %22–32'ye çıktı: "
               "model bazen dersi değil getirilen metni özetliyor. HAO'nun RAG'de düşmesi bu yüzden bir başarı sayılmaz; "
               "model dersten uzaklaşınca dersin hataları da çıktıda görünmez.", align="justify")
     para(doc, "**QLoRA:** Gürültülü koşullarda planlanan ölçütlerin hiçbirinde anlamlı fark yok. Kendi temiz çıktısına benzerliği her gürültülü "
@@ -529,7 +546,13 @@ def section4(doc):
     figure(doc, veri.fig("rtf.png"), "Şekil 4.7. ASR hızı.", 12)
     para(doc, "LLM adımı Tesla T4'te 8'li gruplarla 135 saniyelik parça başına ortalama 10,2 saniye sürdü (RTF ≈ 0,08); RAG ile "
               "27,8 saniye (RTF ≈ 0,21). Bu süreler farklı bir ekran kartında ve toplu üretimde ölçüldüğü için ASR RTF'siyle "
-              "toplanıp tek bir uçtan uca değer olarak verilmez. Uçtan uca RTF, demo çalıştırılınca ölçülecektir.", align="justify")
+              "toplanmaz.", align="justify")
+    table(doc, *B.pipeline_table(), caption="Uçtan uca demo: 135 saniyelik ders bölümü, RTX 4060 (EEFm-EhVjTk, 5:00–7:15)")
+    para(doc, "Uçtan uca demoda bütün aşamalar aynı bilgisayarda ölçüldü. 135 saniyelik ses 50,8 saniyede işlendi (RTF 0,376), yani "
+              "sistem gerçek zamandan yaklaşık 2,7 kat hızlıdır. Model yükleme süreleri (Whisper 9,3 sn, Qwen3 56,4 sn) dahil "
+              "değildir. ASR'nin RTF'si burada Tablo 4.7'dekinden yüksektir (0,143'e karşı 0,096); ölçüm tek bir kısa bölümden gelir.", align="justify")
+    para(doc, "Demo çıktısı da modelin sınırlarını gösterir. Özette 3 elemanlı dizi için \"3 boyutlu\" denmiştir, bu yanlıştır. "
+              "Ayrıca en fazla 5 cümle istenmesine rağmen 6 cümle yazılmıştır. Çıktı düzeltilmeden bırakılmıştır.", align="justify")
 
     doc.add_heading("4.9 Hata örnekleri", 2)
     table(doc, ["Doğru", "Whisper çıktısı", "Tür"], [
@@ -559,7 +582,7 @@ def section4(doc):
         ["Tam deney tek oturuma sığmıyordu", "Kısaltılmış düzen (tek hata türlerinde 1 seed, 3 seviye) ve Kaggle'da ücretsiz T4 GPU"],
         ["İlk çalıştırmada 14 sayfanın 6'sı inmedi (yanlış ad, HTTP 429)", "Sayfa adları düzeltildi, bekleyip yeniden deneme eklendi; RAG deneyleri sonuçlarına bakılmadan baştan yapıldı"],
         ["RAG istemleri uzun olduğu için GPU belleği yetmedi", "Bellek yetmediğinde grup ikiye bölünüp yeniden deneniyor"],
-        ["Gümüş referans baseline'ı kayırıyor", "Referanstan bağımsız ek ölçütler; keşifsel olarak işaretlendi"],
+        ["Gümüş referans baseline'ı kayırıyor", "24 kontrol edilmiş referansla yineleme; ayrıca referanstan bağımsız ek ölçütler (keşifsel)"],
     ], caption="Tablo 4.10. Problemler ve çözümler")
     doc.add_heading("4.11 Sınırlılıklar", 2)
     bullets(doc, [
@@ -567,7 +590,7 @@ def section4(doc):
         "Kısaltılmış düzende silme, ekleme ve değiştirme tek seed ile çalıştırılmıştır; QLoRA 3 yerine 1 epoch eğitilmiştir.",
         "Kaynak desteği ve konu dışı terim ölçütleri sonuçlar görüldükten sonra eklenmiştir (keşifsel) ve doğruluğu değil örtüşmeyi ölçer.",
         "18 test parçası 3 video ve 2 konuşmacıdan gelir; parçalar tam bağımsız değildir.",
-        "Gümüş referans mutlak kaliteyi değil değişimi ölçer; insan referansları henüz doğrulanmamıştır.",
+        "Gümüş referans mutlak kaliteyi değil değişimi ölçer. Kontrol edilmiş referansların taslağı yapay zekâ ile yazılmıştır, parça başına tek referans vardır ve kontrol edenler arası uyum ölçülmemiştir.",
         "Gerçek slayt yoktur; Materyal-RAG gerçek Slayt-RAG'in yerini tutmaz.",
         "QLoRA hedefleri öz-damıtmadır; model Whisper hatalarını düzeltmeyi değil tutarlı kalmayı öğrenir.",
         "Yapay hata gerçek ASR hatasının tüm özelliklerini (ör. akustik bağlam) taşımaz; bu nedenle gerçek Whisper çıktıları da raporlanır.",
@@ -618,7 +641,7 @@ python kod/rapor/belge_uret.py --masaustu              # rapor, makale (docx+pdf
         ["telafi", "RAG, LoRA, RAG+LoRA (test)", "6,6 sa"],
         ["ablation", "Ablation deneyleri", "1,7 sa"],
         ["analiz", "Ölçüm, istatistik, grafik", "2 dk"],
-        ["demo", "Uçtan uca demo", "henüz ölçülmedi"],
+        ["demo", "Uçtan uca demo (RTX 4060)", "2 dk"],
     ], caption="Tablo 5.1. Orkestratör adımları ve ölçülen süreler")
     doc.add_heading("5.4 Kaggle ve Google Colab kullanımı", 2)
     para(doc, "Rapordaki LLM sonuçları Kaggle'da üretildi. Defter Kaggle'a yüklenir (File → Import Notebook), Settings'ten GPU T4 x2 "
@@ -643,8 +666,16 @@ def section6(doc):
          "test parça düzeyinde (n=18). Karma ve terim koşullarında 3 seed kullandım; süre nedeniyle silme, ekleme ve değiştirme tek seed ile çalıştı, bunu sınırlılıklarda yazdım."),
         ("Gümüş referans nedir, neden kullandınız?",
          "Aynı modelin temiz transkriptten ürettiği çıktı. Yayılımı, yani girdideki hatanın çıktıyı ne kadar değiştirdiğini ölçer. "
-         "Mutlak kaliteyi ölçmez; bunun için insan referansı gerekir. İnsan referans süreci hazır ama doğrulama tamamlanmadan "
-         "otomatik olarak doğrulanmış saymadım."),
+         "Mutlak kaliteyi ölçmez ve yöntem karşılaştırmasında baseline'ı kayırır. Bu yüzden 24 kontrol edilmiş referansla "
+         "değerlendirmeyi yineledim."),
+        ("Referans özetleri kim yazdı?",
+         "Taslaklar yapay zekâ ile yazıldı, iki kişi ders metniyle karşılaştırarak kontrol etti. Bunu makalede açıkça yazdım. "
+         "Referanslar değerlendirilen Qwen3 modelinin çıktısı değil, bu yüzden baseline'ı kayırmıyor. Sınırlılığı: parça başına "
+         "tek referans var ve kontrol edenler arası uyumu ölçmedim."),
+        ("İki referans neden farklı büyüklükte sonuç verdi?",
+         "Gümüş referans modelin kendi cümlelerine benzerliği ölçer; aynı bilgi farklı cümleyle yazılınca da düşer. Kontrol "
+         "edilmiş referans bilginin doğru özete yakınlığını ölçer ve orada fark küçük çıktı. Bu yüzden H3'ün etkisi küçük, H4 "
+         "ise kısmen desteklendi diyorum."),
         ("HAO neden gerekli, ROUGE yetmez mi?",
          "ROUGE çıktının referansa benzerliğini ölçer, hatanın nereden geldiğini söylemez. HAO doğrudan \"girdiye koyduğum yanlış "
          "kelime çıktıda var mı\" sorusunu yanıtlar. Yüksek ROUGE ama yüksek HAO, modelin hatayı kopyaladığını gösterir."),
@@ -683,7 +714,7 @@ def section6(doc):
          "düşüktü ve çok az azaldı (0,2816 → 0,2787). Ayrıca süre nedeniyle 1 epoch eğittim. Temiz transkriptten üretilmiş "
          "veya insan yazımı hedefler gerekirdi."),
         ("Yöntemler iyileşme sağlamadıysa projenin katkısı ne?",
-         "Asıl katkı ölçümde: terim hatalarının eşit sayıdaki diğer hatalardan daha zararlı olduğunu kontrollü biçimde gösterdim. "
+         "Asıl katkı ölçümde: terim hatalarının çıktıyı eşit sayıdaki diğer hatalardan daha fazla değiştirdiğini ve özetten terimleri sildiğini kontrollü biçimde gösterdim. "
          "Telafi sonuçları da bilgi veriyor: genel materyalle RAG'in özetleri dersten uzaklaştırabildiğini ve benzerlik ölçütünün "
          "tek başına bunu açıklayamadığını gösterdim."),
         ("Kaynak desteği ölçütünü sonuçları gördükten sonra mı eklediniz? Bu doğru mu?",
@@ -697,7 +728,8 @@ def section6(doc):
          "Yöntem sabit konumlu pencereler seçer; tek bir silme sonraki tüm pencerelerin sınırlarını kaydırır. Bu, yöntemin konum "
          "duyarlılığıdır, anlam kaybı değildir."),
         ("RTF ne anlama geliyor?",
-         "large-v3'ün RTF'si 0,096: 1 saatlik ders yaklaşık 6 dakikada yazıya dökülür. Sınıf sonrası not üretimi için yeterli."),
+         "large-v3'ün RTF'si 0,096: 1 saatlik ders yaklaşık 6 dakikada yazıya dökülür. Özet ve sorular dahil uçtan uca demoda RTF "
+         "0,376 çıktı, yani 1 saatlik ders kabaca 23 dakikada ders notuna dönüşür. Sınıf sonrası not üretimi için yeterli."),
         ("Bootstrap GA nasıl hesaplanır?",
          "18 parçadan yerine koyarak 18 parça 2000 kez çekilir; her seferin ortalaması alınır; %2,5 ve %97,5 yüzdelikleri GA'dır."),
         ("Karma etkili model neden?",
@@ -728,8 +760,8 @@ def build(path):
     para(doc, "Final Teknik Çalışma Raporu", align="center", size=14)
     para(doc, "Demet Aşgaroğlu · Bilgisayar Mühendisliği Tezli Yüksek Lisans, Kayseri Üniversitesi", align="center")
     para(doc, f"Belge üretim tarihi: {datetime.date.today():%d.%m.%Y}", align="center", size=9)
-    note_box(doc, "Belgenin durumu:", "Bütün deney sonuçları gerçektir ve sonuç dosyalarından okunur. Tamamlanmayan iki iş vardır: "
-             "(1) 24 referans özetin insan tarafından doğrulanması, (2) uçtan uca demonun kişisel bilgisayarda çalıştırılması.")
+    note_box(doc, "Belgenin durumu:", "Bütün deney sonuçları gerçektir ve sonuç dosyalarından okunur. Referans "
+             "özetlerin taslağı yapay zekâ ile yazılmış, iki kişi tarafından kontrol edilmiştir.")
     doc.add_page_break()
     for builder in (section1, section2, section3, section4, section5, section6):
         builder(doc)

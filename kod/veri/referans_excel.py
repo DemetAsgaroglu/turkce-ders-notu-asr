@@ -95,18 +95,18 @@ def create(path):
     print(f"{len(chunks)} parça yazıldı: {path}")
 
 
-def transfer(path, author):
+def transfer(path, author, approval=None):
     sheet = load_workbook(path, data_only=True)["Özetler"]
     filled, problems = {}, []
     for row in sheet.iter_rows(min_row=FIRST, values_only=True):
-        if not row[1] or str(row[9] or "").strip() != DONE:
+        if not row[1] or (not approval and str(row[9] or "").strip() != DONE):
             continue
         summary, questions = str(row[5] or "").strip(), [str(q or "").strip() for q in row[6:9]]
         if not summary or not all(questions):
             problems.append(f"{row[1]}: Evet seçilmiş ama özet veya soru eksik")
             continue
         filled[row[1]] = {"ozet_insan": " ".join(summary.split()), "sorular_insan": " | ".join(questions),
-                          "dogrulayan": author, "durum": "dogrulandi", "not": str(row[10] or "").strip()}
+                          "dogrulayan": author, "durum": "dogrulandi", "not": "; ".join(filter(None, [approval, str(row[10] or "").strip()]))}
     with open(TSV, encoding="utf-8-sig", newline="") as file:
         rows = list(csv.DictReader(file, delimiter="\t"))
     unknown = set(filled) - {r["parca"] for r in rows}
@@ -125,9 +125,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--aktar", help="doldurulmuş excel dosyası")
     parser.add_argument("--yazar", default="Demet Aşgaroğlu")
+    parser.add_argument("--onay", help="dosyanın tamamı ayrıca onaylandıysa hazırlanma ve kontrol notu (Evet sütunu aranmaz)")
     args = parser.parse_args()
     if args.aktar:
-        transfer(args.aktar, args.yazar)
+        transfer(args.aktar, args.yazar, args.onay)
     else:
         if XLSX.exists():
             raise SystemExit(f"{XLSX} zaten var; içindeki yazılar silinmesin diye üzerine yazılmadı")

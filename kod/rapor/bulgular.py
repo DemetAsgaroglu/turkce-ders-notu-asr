@@ -35,6 +35,13 @@ def asr_table():
     return ["Model", "WER %", "CER %", "THO %", "THO-EN %", "THO-TR %", "RTF", "Hız"], rows
 
 
+def pipeline_table():
+    rows = veri.pipeline_rtf()
+    if not rows:
+        return None
+    return ["Aşama", "Süre (sn)", "RTF"], [[r["asama"], fmt(r["sure_sn"], 1), fmt(r["rtf"], 3)] for r in rows]
+
+
 def h1_h2_text():
     a, b = veri.h1(), veri.h2()
     if not a or not b:
@@ -306,3 +313,47 @@ def ablation_matrix(metric):
 def repair(group):
     r = _pick(veri.stats("ek_analiz", "terim_onarim"), grup=group)
     return r["kaybolan_terim"], r["onarilan"], fmt(r["oran"], 0, pct=True)
+
+
+# ---------------- kontrol edilmiş referanslarla değerlendirme ----------------
+REF_AD = {"rougeL": "ROUGE-L", "chrf": "chrF++", "terim_koruma": "Terim koruma", "soru_benzerlik": "Soru benzerliği"}
+
+
+def _star(p):
+    return "*" if veri.num(p) is not None and veri.num(p) < 0.05 else ""
+
+
+def checked_table(metric):
+    """yöntem ortalamaları, referans: kontrol edilmiş özetler; * baseline'dan Holm p<0,05 ile farklı."""
+    rows = [r for r in veri.stats("kontrollu_referans", "yontem") if r["olcut"] == metric]
+    out = []
+    for kosul, level, label in KOSULLAR:
+        cells = [_pick([r for r in rows if veri.num(r["seviye"]) == level], yontem=m, kosul=kosul) for m in YONTEM_AD]
+        out.append([label, fmt(cells[0]["a_ort"], 3)] + [fmt(r["b_ort"], 3) + _star(r["holm_p"]) for r in cells])
+    return ["Koşul", "Baseline", "RAG", "QLoRA", "RAG+QLoRA"], out
+
+
+def checked_h4_table():
+    """hücre: terim dışı eksi terim koşulu; pozitif değer terim hatasının ek kaybıdır."""
+    rows = veri.stats("kontrollu_referans", "h4")
+    out = []
+    for level in (0.25, 0.5, 0.75, 1.0):
+        line = [f"%{level * 100:g}"]
+        for metric in REF_AD:
+            r = _pick(rows, olcut=metric, seviye=level)
+            line.append(fmt(r["fark"], 3, sign=True) + _star(r["holm_p"]))
+        out.append(line)
+    return ["Bozulan terim", *REF_AD.values()], out
+
+
+def checked_h3_table():
+    return ["Ölçüt", "Eğim / 10 puan WER", "%95 GA", "p"], [
+        [REF_AD[r["olcut"]], fmt(r["egim_10puan_wer"], 3), ci(r["ga_alt"], r["ga_ust"]), pfmt(r["p"])]
+        for r in veri.stats("kontrollu_referans", "h3")]
+
+
+def checked_level(kosul, level, metric="chrf"):
+    if kosul == "temiz":
+        return fmt(veri.stats("kontrollu_referans", "yayilim")[[r["olcut"] for r in veri.stats("kontrollu_referans", "yayilim")].index(metric)]["a_ort"], 3)
+    rows = [r for r in veri.stats("kontrollu_referans", "yayilim") if veri.num(r["seviye"]) == level]
+    return fmt(_pick(rows, olcut=metric, kosul=kosul)["b_ort"], 3)

@@ -28,7 +28,7 @@ veri/
   altin_transkript/  elle kontrol edilmiş transkriptler
   asr_ciktilari/     Whisper çıktıları
   enjeksiyon/        hata enjeksiyonu koşulları (24 parça x 88 koşul)
-  referans_ozet/     insan referans özet ve soruları (doğrulama bekliyor)
+  referans_ozet/     kontrol edilmiş referans özet ve sorular
   lora/              qlora eğitim girdileri ve konuşmacı ayrımı
   materyal/          rag için açık lisanslı ders materyali (indirilecek)
   VERI_KARTI.md      veri kartı ve lisanslar
@@ -161,10 +161,12 @@ Teknik rapor, makale (docx + pdf) ve sunum `rapor/final/` klasörüne, `--masaus
 |---|---|
 | H1: İngilizce terimlerde THO daha yüksek | Terim dili düzeyinde desteklendi |
 | H2: Büyük modelin THO kazancı WER'den sınırlı | Desteklenmedi (THO %47, WER %25,7 iyileşti) |
-| H3: WER arttıkça kalite düşer | Desteklendi |
-| H4: Terim hatası, eşit sayıda terim dışı hatadan zararlı | Desteklendi |
+| H3: WER arttıkça kalite düşer | Desteklendi, ancak kontrol edilmiş referansa göre etki küçük |
+| H4: Terim hatası, eşit sayıda terim dışı hatadan zararlı | Kısmen: çıktıyı daha fazla değiştiriyor ve özetten terimleri siliyor; genel benzerlikte ek zarar anlamlı değil |
 | H5: Materyal-RAG ve QLoRA kaliteyi artırır | Desteklenmedi: RAG özetleri dersten uzaklaştırdı, QLoRA anlamlı fark yaratmadı |
 
 LLM deneyleri kısaltılmış düzenle (`python kod/deneyleri_calistir.py --hizli`) çalıştırıldı: silme, ekleme ve değiştirme tek seed ve üç seviye; karma, terim ve terim dışı koşullar üç seed; QLoRA 1 epoch. Kaggle defterleri `notebooks/final_deneyler_kaggle*.ipynb` dosyalarıdır. `kod/deney/ek_analiz.py` sonuçlar görüldükten sonra eklenen keşifsel analizleri üretir.
 
-Tamamlanmayanlar: 24 referans özetin insan doğrulaması (`veri/referans_ozet/kilavuz.md`) ve uçtan uca demonun çalıştırılması (`kod/demo/demo.py`).
+Uçtan uca demo (`DEMO.bat`) RTX 4060'ta çalıştırıldı: 135 saniyelik ses 50,8 saniyede işlendi (RTF 0,376, model yükleme hariç). Çıktı: `sonuclar/demo/EEFm-EhVjTk_300.md`.
+
+24 referans özet ve sorunun taslağı yapay zekâ ile yazıldı, iki kişi tarafından kontrol edildi (`veri/referans_ozet/`). Bu referanslarla değerlendirme: `python kod/deney/kontrollu_referans.py`.

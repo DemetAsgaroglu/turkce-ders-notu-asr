@@ -193,33 +193,34 @@ def build(path):
         "• H2 ✘: THO %47 iyileşti, WER %25,7 → büyük model en çok terimlerde kazanıyor",
         "• large-v3: 1 saatlik ders ≈ 6 dakikada yazıya dökülür (RTF 0,096)"], 18)
 
-    s = base(prs, "Hata arttıkça kalite düşüyor (H3 ✔)", "Bulgular")
+    s = base(prs, "Hata arttıkça çıktı değişiyor (H3 ✔, etki küçük)", "Bulgular")
     picture(s, veri.fig("baseline_yayilim_yayilim_gumus_chrf.png"), Inches(0.6), Inches(1.6), h=Inches(5.3))
     card(s, Inches(9.3), Inches(1.8), Inches(3.6), Inches(4.8), "Ne görüyoruz?", [
         f"%5 hatada {B.prop('gumus_chrf', 'karma', 0.05)}, %30'da {B.prop('gumus_chrf', 'karma', 0.3)} (karma)",
-        "Kaybın çoğu ilk hatalarda", "Temiz nokta çıkarılınca da eğim anlamlı (p < 0,001)",
-        "Gerçek Whisper, yapay eğrinin biraz altında"], BLUE, size=15)
+        "Kaybın çoğu ilk hatalarda", "",
+        f"Kontrol edilmiş referansa göre kayıp küçük: {B.checked_level('temiz', None)} → {B.checked_level('karma', 0.3)} (yine anlamlı)"], BLUE, size=15)
     notes(s, "Temiz girdideki 1 değeri tanım gereğidir: referans modelin kendi temiz çıktısıdır. İlk düşüşün bir bölümü "
              "kalite kaybı değil, modelin başka ama geçerli bir ifade seçmesidir.")
 
-    s = base(prs, "Terim hataları daha zararlı (H4 ✔)", "Bulgular")
+    s = base(prs, "Terim hataları çıktıyı daha çok bozuyor (H4 kısmen ✔)", "Bulgular")
     picture(s, veri.fig("baseline_yayilim_h4_gumus_chrf.png"), Inches(0.6), Inches(1.6), h=Inches(5.0))
     t = B.h4_table("baseline_yayilim", "gumus_chrf")
     grid(s, ["Bozulan terim", "Ek kayıp", "Holm p"], [[r[0], r[2], r[6]] for r in t[1]], Inches(8.2), Inches(1.9), Inches(4.6), 14)
     real = B.repair("gercek_whisper")
     text_box(s, Inches(8.2), Inches(4.2), Inches(4.6), Inches(2.8), [
         "• Aynı sayıda kelime bozuldu, tek fark terim olması",
+        "• Kontrol edilmiş referansta: terim kaybı anlamlı, genel benzerlik farkı anlamlı değil",
         f"• Whisper'ın kaybettiği {real[0]} terimden yalnızca {real[1]}'ü çıktıda düzeldi"], 16)
     notes(s, "ROUGE-L, BERTScore ve soru benzerliği de aynı yönde. Test kümesinde %50 ve üzeri seviyelerde sonuç korunuyor.")
 
     s = base(prs, "Telafi yöntemleri iyileşme sağlamadı (H5 ✘)", "Bulgular")
-    t = B.planned_table("gumus_chrf")
+    t = B.checked_table("chrf")
     grid(s, t[0], t[1], Inches(0.6), Inches(1.8), Inches(7.6), 14)
     text_box(s, Inches(0.6), Inches(6.0), Inches(7.6), Inches(0.8),
-             ["Gümüş chrF++, 18 test parçası. * baseline'dan anlamlı farklı (Holm p < 0,05)"], 12, MUTED)
+             ["chrF++, kontrol edilmiş referansa göre, 18 test parçası. * baseline'dan anlamlı farklı (Holm p < 0,05)"], 12, MUTED)
     card(s, Inches(8.6), Inches(1.8), Inches(4.2), Inches(4.6), "Yorum", [
-        "QLoRA: gürültülü koşullarda anlamlı fark yok", "RAG: daha düşük",
-        "Ama referans baseline'ın kendi çıktısı, yani onu kayırıyor", "Düşüş gerçek mi? → sonraki slayt"], ORANGE, size=16)
+        "QLoRA: hiçbir koşulda anlamlı fark yok", "RAG: small dışında her koşulda anlamlı düşüş",
+        "Gümüş referansla da aynı sonuç", "Neden? → sonraki slayt"], ORANGE, size=16)
 
     s = base(prs, "RAG özetleri dersten uzaklaştırdı", "Bulgular")
     picture(s, veri.fig("sadakat.png"), Inches(0.6), Inches(1.6), w=Inches(8.0))
@@ -229,6 +230,16 @@ def build(path):
     text_box(s, Inches(0.6), Inches(5.6), Inches(12.2), Inches(1.4), [
         "• Örnek: işaretçi dersinin RAG özeti “Dizi, bellekte ardışık gözeneklerin toplamına denir” diye başlıyor",
         "• Neden: getirilen ansiklopedi metni düzgün, ders konuşması dağınık; 4B model kolay olanı özetliyor"], 17)
+
+    s = base(prs, "Demo: sesten ders notuna 51 saniye", "Demo")
+    t = B.pipeline_table()
+    grid(s, t[0], t[1], Inches(0.6), Inches(1.8), Inches(6.6), 15)
+    text_box(s, Inches(0.6), Inches(4.4), Inches(6.6), Inches(2.4), [
+        "• 135 sn ders bölümü, RTX 4060, tek komut (DEMO.bat)", "• Gerçek zamandan yaklaşık 2,7 kat hızlı (yükleme hariç)"], 18)
+    card(s, Inches(7.6), Inches(1.8), Inches(5.2), Inches(4.8), "Üretilen çıktıdan", [
+        "Özet: “Dizi elemanları sırasıyla 5, 15 ve 35 olarak atanır.”",
+        "Soru: “Dizi 1’in adres değerini nasıl alabiliriz?”", "",
+        "Hata: 3 elemanlı dizi için “3 boyutlu” demiş → hoca onayı gerekli"], GREEN, size=16)
 
     s = base(prs, "Hata analizi ve eğitim teknolojisi önerileri", "Tartışma")
     grid(s, ["Referans", "Whisper", "Tür"], [["char", "çar", "Türkçe okunuş"], ["discard", "diskart", "Türkçe okunuş"],
@@ -243,7 +254,7 @@ def build(path):
     text_box(s, Inches(0.6), Inches(1.8), Inches(12), Inches(5), [
         "• Altın transkript 1 saat, tek yorumcu",
         "• Test: 3 video, 2 konuşmacı, dar konu alanı",
-        "• Gümüş referans değişimi ölçer; insan referansları doğrulama bekliyor (otomatik doğrulanmadı)",
+        "• Referans özetlerin taslağı yapay zekâ ile yazıldı, iki kişi kontrol etti; parça başına tek referans",
         "• Gerçek slayt yok → Materyal-RAG, Slayt-RAG değil",
         "• QLoRA öz-damıtma: Whisper hatasını düzeltmeyi öğretmez; 1 epoch",
         "• Sadakat ölçütleri sonradan eklendi (keşifsel)",
@@ -251,9 +262,9 @@ def build(path):
 
     s = base(prs, "Sonuç ve gelecek çalışmalar", "Kapanış")
     text_box(s, Inches(0.6), Inches(1.8), Inches(12), Inches(5), [
-        "• Terim hataları, eşit sayıda diğer hatadan daha fazla zarar veriyor",
+        "• Terim hataları çıktıyı eşit sayıda diğer hatadan daha çok değiştiriyor ve özetten terimleri siliyor",
         "• Genel materyalle RAG özetleri dersten uzaklaştırdı; QLoRA fark yaratmadı",
         "• Sonuç: telafi genel hataya değil terimlere odaklanmalı, RAG'de sadakat ayrıca ölçülmeli",
-        "• Gelecek: Whisper'a terim istemi, dersin kendi slaytlarıyla Slayt-RAG, insan referansları",
+        "• Gelecek: Whisper'a terim istemi, dersin kendi slaytlarıyla Slayt-RAG, baştan insan yazımı referanslar",
         "", "github.com/DemetAsgaroglu/turkce-ders-notu-asr  ·  Teşekkürler"], 20)
     prs.save(path)

@@ -16,7 +16,7 @@ Derlem, Türkçe teknik ders kayıtlarında otomatik konuşma tanıma (ASR) hata
 | Taslak referans | `veri/taslak_referans/` | 5 video | YouTube otomatik altyazısı + bağlamdan düzeltme | **Altın değildir**, yalnızca işlem hattı sınaması |
 | Terim sözlüğü | `veri/sozluk/terimler.csv` | 93 terim (63 İngilizce, 30 Türkçe) | Proje yazarı | Tamam |
 | Hata enjeksiyonu koşulları | `veri/enjeksiyon/kosullar.jsonl` | 24 parça × 88 koşul = 2112 metin | Otomatik, seed'li (`kod/enjeksiyon/`) | Tamam |
-| Referans özet ve sorular | `veri/referans_ozet/referanslar.tsv` | 24 parça | İnsan tarafından yazılacak/doğrulanacak | **Bekliyor**, doğrulanmış satır yok |
+| Referans özet ve sorular | `veri/referans_ozet/referanslar.tsv` | 24 parça: 1 özet ve 3 soru | Taslak yapay zekâ ile yazıldı; proje yazarı ve ikinci bir kişi ders metniyle karşılaştırarak kontrol etti | Tamam; tek referans, uyum ölçülmedi |
 | Açık lisanslı ders materyali (RAG) | `veri/materyal/` | Vikipedi/Vikikitap sayfaları | Otomatik indirme | 35 sayfa, yaklaşık 17.500 kelime; depoda tutulmaz, betikle indirilir |
 | LoRA eğitim girdileri | `veri/lora/girdiler.jsonl` | Eğitim 163 parça × 3 görünüm, doğrulama 40 × 3 | Otomatik | Tamam (hedefler `kod/lora/hedef_uret.py` ile üretilir) |
 
@@ -56,7 +56,7 @@ Bir konuşmacı iki kümede birden yer almaz; bu durum `testler/test_ayrim.py` i
 - Konu alanı dardır: veri yapıları ve C/Python programlama. Test kümesinde 2 konuşmacı ve 3 altın video vardır. Bulgular başka alanlara ve konuşmacılara genellenirken dikkatli olunmalıdır.
 - Konuşmacıların hepsi erkektir ve kayıt ortamları farklıdır (sınıf, çevrim içi ders, ekran kaydı).
 - NEÜ kaydı dinlenerek de güvenilir biçimde yazılamadığı için altın transkripte alınmamıştır.
-- Referans özetler henüz insan tarafından doğrulanmamıştır. Doğrulanana kadar yayılım ölçümleri "gümüş referans"a (temiz transkriptten üretilen çıktı) dayanır.
+- Referans özetler sıfırdan insan tarafından yazılmamıştır: taslak yapay zekâ ürünüdür, insan kontrolünden geçmiştir. Parça başına tek referans vardır.
 
 ## 6. Kişisel veri
 

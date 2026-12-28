@@ -82,12 +82,13 @@ def build(path):
         "Bu çalışma, Türkçe teknik ders kayıtlarından ders notu üreten bir işlem hattında konuşma tanıma (ASR) hatalarının "
         "özet ve sorulara nasıl yayıldığını ve bu etkinin telafi edilip edilemeyeceğini inceler. Elle hazırlanan 1 saatlik "
         "altın transkripte silme, ekleme, değiştirme, karma ve terim hataları kontrollü olarak eklenmiş, özet ve sorular 4 "
-        "bit Qwen3-4B ile üretilmiştir. Aynı sayıda kelime bozulduğunda terim hataları, terim dışı hatalardan daha fazla "
-        f"kalite kaybına yol açmıştır (tüm terimler bozulduğunda chrF++ farkı {B.h4_value('gumus_chrf', 1.0)}). Hata oranı "
-        "arttıkça kalite düşmüş, ancak kaybın büyük bölümü ilk %5'lik hatada oluşmuştur. Denenen telafi yöntemleri "
-        "iyileşme sağlamamıştır: açık lisanslı metinlerle geri getirmeyle artırılmış üretim (RAG), özetleri dersten "
-        "uzaklaştırıp getirilen metne kaydırmış, QLoRA ise baseline'dan anlamlı bir fark göstermemiştir. Bulgular, telafinin "
-        "genel hata oranına değil terimlere odaklanması ve RAG'de kaynağa sadakatin ayrıca ölçülmesi gerektiğini gösterir.")
+        "bit Qwen3-4B ile üretilmiştir. Çıktılar hem modelin temiz girdideki çıktısıyla hem de 24 kontrol edilmiş referans özetle "
+        "karşılaştırılmıştır. Hata oranı arttıkça çıktılar temiz çıktıdan uzaklaşmış, ancak referansa göre kayıp küçük kalmıştır. "
+        "Terim hataları çıktıyı aynı sayıda terim dışı hatadan daha fazla değiştirmiş ve terimlerin yarısından fazlası "
+        "bozulduğunda özetlerde belirgin terim kaybına yol açmıştır. Denenen telafi yöntemleri iyileşme sağlamamıştır: açık "
+        "lisanslı metinlerle geri getirmeyle artırılmış üretim (RAG) her iki ölçümde de kaliteyi düşürmüş ve özetleri dersten "
+        "uzaklaştırmış, QLoRA ise anlamlı bir fark göstermemiştir. Bulgular, telafinin genel hata oranına değil terimlere "
+        "odaklanması ve RAG'de kaynağa sadakatin ayrıca ölçülmesi gerektiğini gösterir.")
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     r = p.add_run("Özet—")
@@ -181,7 +182,9 @@ def build(path):
     formula(doc, "HAO = |{w ∈ E : w ∈ çıktı}| / |E|", SIZE)
     body(doc, cite, "Gümüş referans baseline'ın kendi temiz çıktısı olduğundan yayılımı ölçmeye uygundur, ancak yöntem "
          "karşılaştırmasında baseline'ı kayırır: başka bir yöntem temiz girdide bile farklı ifade kullandığı için düşük puan "
-         "alır. Bu yanlılık sonuçlar incelenirken fark edilmiş ve referanstan bağımsız üç ölçüt **sonradan (keşifsel "
+         "alır. Bu nedenle ikinci bir referans kullanılmıştır: 24 parçanın her biri için hazırlanan, hiçbir yöntemin çıktısı "
+         "olmayan özet ve 3 soru. Bu referansların taslağı yapay zekâ ile yazılmış, iki kişi tarafından ders metniyle "
+         "karşılaştırılarak kontrol edilmiştir (*kontrol edilmiş referans*). Ayrıca sonuçlar incelenirken referanstan bağımsız üç ölçüt **sonradan (keşifsel "
          "olarak)** eklenmiştir: *kaynak desteği* (özetteki en az 4 harfli kelimelerin, ilk 5 harfe göre, temiz ders "
          "metninde geçme oranı), *konu dışı terim oranı* (özetteki sözlük terimlerinden derste hiç geçmeyenlerin payı) ve "
          "yöntemin *kendi temiz çıktısına* chrF++ benzerliği.")
@@ -234,9 +237,12 @@ def build(path):
          "hesaplanmıştır; küçülür ama beş ölçütün hepsinde anlamlı kalır. H3 desteklenmiştir, ancak %5 ile %30 arasındaki "
          "ek kayıp sınırlıdır. Soru biçiminin geçerliliği WER ile değişmemiştir "
          f"(eğim {B.slope('soru_gecerli', 'karma')}).")
-    body(doc, cite, "Gerçek Whisper çıktıları yapay karma eğrinin biraz altındadır: large-v3 için chrF++ "
-         f"{B.prop('gumus_chrf', 'asr_large-v3')} (WER %14,2), aynı düzeydeki karma hata için {B.prop('gumus_chrf', 'karma', 0.15)}. "
-         "Yapay hata gerçek hatayı kabaca temsil etmekte, etkisini biraz küçük göstermektedir.")
+    body(doc, cite, "Kontrol edilmiş referansa göre düşüş çok daha küçüktür: karma hatada chrF++ temiz girdideki "
+         f"{B.checked_level('temiz', None)} değerinden %30'da {B.checked_level('karma', 0.3)} değerine iner. Eğim 10 puan WER başına "
+         f"{fmt(B._pick(veri.stats('kontrollu_referans', 'h3'), olcut='chrf')['egim_10puan_wer'], 3)}'dir ve anlamlıdır (p<0,001); terim "
+         "korumada anlamlı bir eğim yoktur. Yani hata, modelin ne yazdığını belirgin biçimde değiştirmekte, yazılanın referansa "
+         "yakınlığını ise az azaltmaktadır. Gerçek Whisper çıktılarında referansa göre anlamlı bir kayıp görülmemiştir (large-v3 "
+         f"chrF++ {B.checked_level('asr_large-v3', None)}).")
 
     heading(doc, "D. Terim Hataları (H4)", 2)
     figure(doc, veri.fig("baseline_yayilim_h4_gumus_chrf.png"),
@@ -249,7 +255,13 @@ def build(path):
          f"soru benzerliği farkı {B.h4_value('gumus_soru_benzerlik', 1.0)} olmuştur. %25 seviyesinde ROUGE-L ve BERTScore farkı "
          "anlamlı değildir. Terim koruma, bozulan terimleri doğrudan saydığı için burada kanıt olarak kullanılmamıştır. "
          "Yalnızca test parçalarında sonuç %50 ve üzeri seviyelerde korunur, yönü iki test konuşmacısında da aynıdır. "
-         "H4 desteklenmiştir.")
+         "Tüm bu sonuçlar çıktının ne kadar değiştiğini gösterir.")
+
+    small_table(doc, *B.checked_h4_table(), "TABLO V. H4, Kontrol Edilmiş Referansa Göre Ek Kayıp (*Holm p<0,05)")
+    body(doc, cite, "Kontrol edilmiş referansa göre farkların çoğu aynı yöndedir ama küçüktür (Tablo V). ROUGE-L ve chrF++ farkları "
+         "düzeltmeden sonra anlamlı değildir. Terim korumada %75 ve %100, soru benzerliğinde %100 seviyesinde terim hatasının ek "
+         "kaybı anlamlıdır. H4 bu nedenle **kısmen desteklenmiştir**: terim hataları çıktıyı daha fazla değiştirir ve özetlerden "
+         "terimleri siler, fakat özetin genel benzerliğine ek zararı bu örneklemde gösterilememiştir.")
 
     heading(doc, "E. Hata Aktarımı", 2)
     body(doc, cite, "Yanlış kelimelerin çoğu özete taşınmaz. HAO karma hatada %2–4, gerçek Whisper çıktılarında %7–12'dir "
@@ -260,28 +272,37 @@ def build(path):
          "atlanması veya farklı yorumlanmasından kaynaklanıyor görünmektedir.")
 
     heading(doc, "F. Telafi Yöntemleri (H5)", 2)
-    small_table(doc, *B.planned_table("gumus_chrf"), "TABLO V. Planlanan Karşılaştırma: Gümüş chrF++ (18 test parçası; *Holm p<0,05)")
-    small_table(doc, *B.fidelity_table("kaynak_destegi"), "TABLO VI. Kaynak Desteği (keşifsel; *Holm p<0,05)")
+    small_table(doc, *B.planned_table("gumus_chrf"), "TABLO VI. Gümüş Referansa Göre chrF++ (18 test parçası; *Holm p<0,05)")
+    small_table(doc, *B.checked_table("chrf"), "TABLO VII. Kontrol Edilmiş Referansa Göre chrF++ (18 test parçası; *Holm p<0,05)")
+    small_table(doc, *B.fidelity_table("kaynak_destegi"), "TABLO VIII. Kaynak Desteği (keşifsel; *Holm p<0,05)")
     figure(doc, veri.fig("sadakat.png"), "Şekil 4. Özetlerin ders metnine sadakati (18 test parçası).", 8.4, size=8)
-    body(doc, cite, "RAG'in k değeri geliştirme parçalarında 5 olarak seçilmiştir. Planlanan karşılaştırmada RAG ve RAG+QLoRA, "
+    body(doc, cite, "RAG'in k değeri geliştirme parçalarında 5 olarak seçilmiştir. Gümüş referansa göre RAG ve RAG+QLoRA, "
          "small dışındaki tüm koşullarda baseline'ın anlamlı biçimde altındadır; QLoRA hiçbir gürültülü koşulda "
-         "farklılaşmamıştır (Tablo V). Gümüş referans baseline'ı kayırdığından bu tablo tek başına RAG'in kötü olduğunu "
-         f"kanıtlamaz: RAG temiz girdide de yalnızca {fmt(B._pick(veri.comparison('baseline_yayilim', 'gumus_chrf'), yontem='rag_telafi', kosul='temiz')['yontem_ort'], 3)} alır.")
-    body(doc, cite, "Referanstan bağımsız ölçütler düşüşün bir bölümünün gerçek olduğunu göstermektedir. RAG özetlerinde ders "
-         "metninde geçen kelimelerin oranı 9–15 puan azalmış (Tablo VI), derste hiç geçmeyen terimlerin payı %5–11'den "
+         "farklılaşmamıştır (Tablo VI). Gümüş referans baseline'ı kayırdığından karşılaştırma kontrol edilmiş referansla "
+         "yinelenmiştir. Sonuç değişmemiştir (Tablo VII): RAG ve RAG+QLoRA, temiz girdi dahil, small dışındaki tüm koşullarda "
+         "anlamlı biçimde daha düşüktür, QLoRA'nın ise hiçbir koşulda anlamlı etkisi yoktur.")
+    body(doc, cite, "Referanstan bağımsız ölçütler düşüşün nedenine işaret eder. RAG özetlerinde ders "
+         "metninde geçen kelimelerin oranı 9–15 puan azalmış (Tablo VIII), derste hiç geçmeyen terimlerin payı %5–11'den "
          "%22–32'ye çıkmıştır (Şekil 4). RAG, kendi temiz çıktısına göre de baseline'dan daha dayanıklı değildir (hiçbir "
          "koşulda anlamlı fark yoktur). QLoRA'da kendi temiz çıktısına benzerlik bütün koşullarda 0,01–0,04 daha yüksektir, "
          "fakat düzeltmeden sonra anlamlı değildir. **H5 desteklenmemiştir.**")
-    small_table(doc, *B.ablation_matrix("gumus_chrf"), "TABLO VII. RAG Ablation: Gümüş chrF++ (*tam RAG'den Holm p<0,05 ile farklı)")
-    body(doc, cite, "Ablation (Tablo VII) sorunun kaynağına işaret eder: getirilen metin çıkarılıp yalnızca terim ipucu "
+    small_table(doc, *B.ablation_matrix("gumus_chrf"), "TABLO IX. RAG Ablation: Gümüş chrF++ (*tam RAG'den Holm p<0,05 ile farklı)")
+    body(doc, cite, "Ablation (Tablo IX) sorunun kaynağına işaret eder: getirilen metin çıkarılıp yalnızca terim ipucu "
          "verildiğinde benzerlik yapay hata koşullarında yükselir (terim %100'de anlamlı), ama yine baseline'ın altında kalır. "
          "BM25 ile yoğun getirme arasında ve farklı k değerleri arasında anlamlı bir chrF++ farkı bulunmamıştır.")
+
+    heading(doc, "G. Uçtan Uca Çalışma Süresi", 2)
+    total = {r["asama"].split(" (")[0]: r for r in veri.pipeline_rtf()}
+    body(doc, cite, "Ses dosyasından ders notuna giden hattın tamamı RTX 4060 üzerinde 135 saniyelik bir bölümle denenmiştir. İşlem "
+         f"{fmt(total['Toplam işlem hattı']['sure_sn'], 1)} saniye sürmüştür (RTF {fmt(total['Toplam işlem hattı']['rtf'], 3)}, model "
+         f"yükleme hariç; ASR {fmt(total['ASR']['rtf'], 3)}, özet {fmt(total['LLM özet']['rtf'], 3)}, sorular "
+         f"{fmt(total['LLM soru']['rtf'], 3)}). Ölçüm tek bölüme dayanır.")
 
     heading(doc, "VIII. Hata Analizi")
     small_table(doc, ["Referans", "Whisper", "Tür"], [
         ["char", "çar", "Türkçe okunuş"], ["discard", "diskart", "Türkçe okunuş"], ["ampersand", "ampercent / sant", "ses benzerliği"],
         ["printf", "pirin", "ses benzerliği"], ["ram'de", "rende / remde", "terim + ek"], ["float", "flowout", "ses benzerliği"],
-    ], "TABLO VIII. Gerçek Terim Hataları")
+    ], "TABLO X. Gerçek Terim Hataları")
     real, fake = B.repair("gercek_whisper"), B.repair("yapay_terim_100")
     body(doc, cite, "Üretilen çıktılar okunarak dört örüntü belirlenmiştir. **(1) Aktarım:** Whisper'ın *ampercent*, *amper* "
          "ve *çar* yazımları bazı özet ve sorulara aynen geçmiştir. Yapay terim hatasında *yıldız* yerine *iıldız* yazıldığında "
@@ -294,16 +315,20 @@ def build(path):
          "gözeneklerin toplamına denir\" diye başlamış, yani dersi değil getirilen Vikikitap metnini özetlemiştir. "
          "**(4) Dil kayması:** baseline çıktılarının %0,8'inde, QLoRA çıktılarının %2'sinde Çince veya Kiril harfli "
          "kelimeler görülmüştür.")
-    body(doc, cite, "**Eğitim teknolojisi önerileri:** (a) terim listesi ASR'ye istem olarak verilmeli [@43], çünkü kaybı en çok "
-         "terim hataları büyütmektedir; (b) üretilen notlarda sözlükte olmayan ve derste geçmeyen terimler işaretlenmeli; "
+    body(doc, cite, "**Eğitim teknolojisi önerileri:** (a) terim listesi ASR'ye istem olarak verilmeli [@43], çünkü özetlerdeki "
+         "belirgin kayıp terimlerdedir; (b) üretilen notlarda sözlükte olmayan ve derste geçmeyen terimler işaretlenmeli; "
          "(c) dış kaynak kullanılıyorsa özetin kaynağa sadakati ayrıca denetlenmeli; (d) sorular öğrenciye verilmeden önce "
          "hoca onayından geçmelidir.")
 
     heading(doc, "IX. Tartışma")
-    body(doc, cite, "Terim hatalarının orantısız etkisi, Shapira vd.'nin hata türlerinin görevleri farklı etkilediği bulgusuyla [@9] "
+    body(doc, cite, "Terim hatalarının çıktı üzerindeki orantısız etkisi, Shapira vd.'nin hata türlerinin görevleri farklı etkilediği bulgusuyla [@9] "
          "uyumludur ve Türkçe-İngilizce ders konuşmasına özgü bir kaynak gösterir: İngilizce terimler hem daha sık yanlış "
-         "tanınmakta (H1) hem de yanlış tanındıklarında daha fazla zarar vermektedir (H4). Büyük Whisper modelinin kazancının "
+         "tanınmakta (H1) hem de yanlış tanındıklarında çıktıyı daha fazla değiştirmektedir (H4). Büyük Whisper modelinin kazancının "
          "terimlerde yoğunlaşması (H2) bu nedenle pratik bir önem taşır.")
+    body(doc, cite, "İki referansın farklı büyüklükte sonuç vermesi yöntemsel açıdan önemlidir. Modelin kendi temiz çıktısına göre "
+         "ölçüm, ASR hatasının etkisini olduğundan büyük gösterebilir, çünkü farklı ama aynı ölçüde geçerli ifadeleri de kayıp "
+         "sayar. Kontrol edilmiş referansta ise benzerlik düzeyi baştan düşüktür (chrF++ yaklaşık 0,35), bu da küçük farkların "
+         "görülmesini zorlaştırır. Gerçek etki muhtemelen iki ölçümün arasındadır.")
     body(doc, cite, "RAG'in başarısızlığı için en olası açıklama, getirilen ansiklopedik metnin düzgün ve tanım biçiminde "
          "yazılmış olması, ders konuşmasının ise dağınık ve hatalı olmasıdır. İstemde materyalin yalnızca terimleri anlamak "
          "için kullanılması istenmiş, 4B boyutundaki model bu sınıra her zaman uymamıştır. Bu sonuç, dersin kendi slaytlarıyla "
@@ -314,8 +339,9 @@ def build(path):
     heading(doc, "X. Sınırlılıklar")
     body(doc, cite, "Altın transkript 1 saattir, tek kişi tarafından hazırlanmıştır ve az sayıda "
          "düzeltilmemiş yazım hatası içerir (örneğin *Elaman*); bu, WER'i bir miktar yüksek gösterebilir. Test kümesi 3 video ve 2 konuşmacıdan "
-         "oluşur; aynı videodaki parçalar tam bağımsız değildir. Kalite, insan referansına göre değil modelin kendi temiz "
-         "çıktısına göre ölçülmüştür; insan referansları hazırlanma sürecindedir ve doğrulanmadığı için kullanılmamıştır. "
+         "oluşur; aynı videodaki parçalar tam bağımsız değildir. "
+         "Kontrol edilmiş referansların taslağı yapay zekâ ile hazırlanmıştır; iki kişi kontrol etmiş, bağımsız ikinci bir "
+         "referans yazılmadığı için uyum ölçülmemiştir. Parça başına tek referans vardır. "
          "Kaynak desteği ve konu dışı terim ölçütleri sonuçlar görüldükten sonra eklenmiştir, bu nedenle keşifseldir. Gerçek "
          "slaytlar bulunamamıştır. RAG materyali ilk çalıştırmada eksik indiği için RAG deneyleri, sonuçları incelenmeden, "
          "tam materyalle yeniden yapılmıştır. Kaynak desteği kelime örtüşmesine dayanır, doğruluğu ölçmez." +
@@ -323,11 +349,12 @@ def build(path):
           if veri.quick_mode() else ""))
 
     heading(doc, "XI. Sonuç ve Gelecek Çalışmalar")
-    body(doc, cite, "Türkçe ders kayıtlarında ASR hatası özet ve soruları etkilemekte, en büyük zararı terim hataları vermektedir. "
+    body(doc, cite, "Türkçe ders kayıtlarında ASR hatası üretilen özet ve soruları değiştirmekte, bu değişim terim hatalarında daha büyük olmaktadır. "
+         "Kontrol edilmiş referansa göre genel kalite kaybı küçüktür, asıl kayıp terimlerdedir. "
          "Model yanlış kelimelerin çoğunu kopyalamamakta, ancak Whisper'ın kaybettiği terimleri de nadiren geri getirmektedir. "
          "Denenen iki telafi yöntemi iyileşme sağlamamış, genel materyalle RAG özetleri dersten uzaklaştırmıştır. Gelecekte "
          "hataların kaynağında azaltılması için Whisper'a terim istemi verilmesi, dersin kendi slaytlarıyla Slayt-RAG, "
-         "insan referanslarıyla değerlendirme ve çok yorumculu altın transkript planlanmaktadır. Kod ve veri: "
+         "baştan insan tarafından yazılmış çoklu referanslar ve çok yorumculu altın transkript planlanmaktadır. Kod ve veri: "
          "https://github.com/DemetAsgaroglu/turkce-ders-notu-asr")
 
     heading(doc, "Kaynaklar")
