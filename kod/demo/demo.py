@@ -23,6 +23,17 @@ from istemler import build_prompt  # noqa: E402
 SAMPLE_RATE = 16000
 
 
+def say(text=""):
+    print(text, flush=True)
+
+
+def step(number, title, explanation):
+    say("\n" + "=" * 78)
+    say(f"  ADIM {number}/3: {title}")
+    say(f"  {explanation}")
+    say("=" * 78)
+
+
 def transcribe_clip(source, start, end, model_name):
     """sesin istenen aralığını yazıya çevirir. ses faster-whisper'ın çözücüsüyle okunur, ffmpeg kurulumu gerekmez."""
     from whisper_calistir import COMPUTE_TYPE, SETTINGS, add_gpu_libraries
@@ -39,7 +50,12 @@ def transcribe_clip(source, start, end, model_name):
     load = time.perf_counter() - began
     began = time.perf_counter()
     segments, _ = model.transcribe(clip, **SETTINGS)
-    text = " ".join(s.text.strip() for s in segments)
+    say(f"  Model hazır ({load:.0f} sn). Duyulanlar yazılıyor:\n")
+    pieces = []
+    for segment in segments:  # segmentler çözüldükçe gelir, ekranda canlı görünür
+        pieces.append(segment.text.strip())
+        say(f"  [{int(start + segment.start) // 60}:{int(start + segment.start) % 60:02d}] {pieces[-1]}")
+    text = " ".join(pieces)
     return {"metin": text, "sure": len(clip) / SAMPLE_RATE, "yukleme": load, "asr": time.perf_counter() - began}
 
 
@@ -82,6 +98,9 @@ def main():
 
     name = f"{source.stem}_{int(args.baslangic)}"
     end = args.bitis if args.bitis else args.baslangic + 135
+    say("DEMO: ders sesinden ders notu")
+    say(f"Ses: {source.name}, {int(args.baslangic) // 60}:{int(args.baslangic) % 60:02d} - {int(end) // 60}:{int(end) % 60:02d}")
+    step(1, "SES -> YAZI", f"Whisper {args.whisper} sesi dinleyip yazıya çeviriyor (model yükleniyor)")
     asr = run_isolated(transcribe_clip, str(source), args.baslangic, end, args.whisper)
     transcript, duration = asr["metin"], asr["sure"]
     if not transcript.strip():
@@ -101,13 +120,17 @@ def main():
         timings["rag"] = time.perf_counter() - began
         del retriever
 
+    step(2, "YAZI -> ÖZET", "Qwen3-4B metni okuyup özetliyor (model yükleniyor, yaklaşık 1 dakika)")
     from llm import LocalLLM
     began = time.perf_counter()
     llm = LocalLLM(adapter=args.adaptor, batch_size=1)
     timings["llm_yukleme"] = time.perf_counter() - began
+    llm.show_live()
+    say(f"  Model hazır ({timings['llm_yukleme']:.0f} sn). Özet yazılıyor:\n")
     began = time.perf_counter()
     summary = llm.generate([build_prompt("ozet", transcript, context, hints)])[0]
     timings["ozet"] = time.perf_counter() - began
+    step(3, "YAZI -> SORULAR", "Aynı model bu bölümden 3 sınav sorusu yazıyor")
     began = time.perf_counter()
     questions = llm.generate([build_prompt("soru", transcript, context, hints)])[0]
     timings["soru"] = time.perf_counter() - began
@@ -134,7 +157,13 @@ def main():
         writer.writeheader()
         for label, t in stages:
             writer.writerow({"asama": label, "sure_sn": round(t, 3), "ses_sn": duration, "rtf": t / duration})
-    print("\n".join(note))
+    say("\n" + "=" * 78)
+    say("  BİTTİ")
+    say("=" * 78)
+    for label, t in stages:
+        say(f"  {label:<38} {t:6.1f} sn")
+    say(f"\n  {duration:.0f} saniyelik ses {total:.0f} saniyede ders notuna dönüştü (model yükleme hariç).")
+    say(f"  Kaydedildi: {work / (name + '.md')}")
 
 
 if __name__ == "__main__":

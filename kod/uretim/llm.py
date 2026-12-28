@@ -10,6 +10,8 @@ MAX_NEW_TOKENS = 400
 
 
 class LocalLLM:
+    streamer = None  # demo, üretilen metni yazıldıkça göstermek için atar
+
     def __init__(self, model_name=LLM_MODEL, adapter=None, batch_size=8, max_new_tokens=MAX_NEW_TOKENS):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -62,10 +64,15 @@ class LocalLLM:
         inputs = self.tokenizer(batch, return_tensors="pt", padding=True).to(self.model.device)
         with self.torch.no_grad():
             generated = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False,
-                                            pad_token_id=self.tokenizer.pad_token_id)
+                                            pad_token_id=self.tokenizer.pad_token_id,
+                                            streamer=self.streamer if len(batch) == 1 else None)
         texts = [self.tokenizer.decode(row, skip_special_tokens=True)
                  for row in generated[:, inputs["input_ids"].shape[1]:]]
         return [t.replace("<think>", "").replace("</think>", "").strip() for t in texts]
+
+    def show_live(self):
+        from transformers import TextStreamer
+        self.streamer = TextStreamer(self.tokenizer, skip_prompt=True, skip_special_tokens=True)
 
     def describe(self):
         return {"llm": self.model_name, "adaptor": self.adapter, "max_new_tokens": self.max_new_tokens,
