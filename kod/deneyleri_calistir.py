@@ -124,7 +124,7 @@ def step_analiz():
 
 
 def step_demo():
-    run("kod/demo/demo.py", "--video", "EEFm-EhVjTk", "--baslangic", 300, "--bitis", 435, "--rag")
+    run("kod/demo/demo.py", "--video", "EEFm-EhVjTk", "--baslangic", 300, "--bitis", 435)
 
 
 STEPS = {"materyal": step_materyal, "yayilim": step_yayilim, "hedef": step_hedef, "egitim": step_egitim,

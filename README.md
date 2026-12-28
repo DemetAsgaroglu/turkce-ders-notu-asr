@@ -134,7 +134,7 @@ python kod/deneyleri_calistir.py --adim analiz     # yalnızca değerlendirme ve
 Uçtan uca demo:
 
 ```
-python kod/demo/demo.py --video EEFm-EhVjTk --baslangic 300 --bitis 435 --rag
+python kod/demo/demo.py --video EEFm-EhVjTk --baslangic 300 --bitis 435
 ```
 
 ### Whisper gerçek zaman çarpanı (RTX 4060, float16)

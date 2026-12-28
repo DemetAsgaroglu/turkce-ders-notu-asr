@@ -1,12 +1,12 @@
 # Kaynakça ve Doğrulama Durumu
 
-Bu listede ✔ işareti, kaynağın künyesinin (yazar, başlık, yer, DOI veya arXiv kimliği) 20 Aralık 2026'da web araması veya yayıncı/ACL Anthology/ISCA/arXiv kaydıyla kontrol edildiğini gösterir. ◐ işareti künyenin doğrulandığını ama DOI'nin yayıncı sayfasından okunamadığını gösterir; bu kaynaklarda arXiv bağlantısı verilir. ○ işareti alanın temel kaynaklarını gösterir: künyeleri standart kayıtlardan alınmıştır ama bu oturumda ayrıca web üzerinden kontrol edilmemiştir. Makale son hâline getirilmeden önce bunlar da kontrol edilecektir. "✔ (vize)" işareti kaynağın vize raporunda doğrulandığını ve künyenin değiştirilmeden alındığını gösterir. Makalede yalnızca bu listedeki kaynaklar kullanılır.
+Bu listede ✔ işareti, kaynağın künyesinin (yazar, başlık, yer, DOI veya arXiv kimliği) 20 Aralık 2026'da web araması veya yayıncı/ACL Anthology/ISCA/arXiv kaydıyla kontrol edildiğini gösterir. ◐ işareti künyenin doğrulandığını ama DOI'nin yayıncı sayfasından okunamadığını gösterir; bu kaynaklarda arXiv bağlantısı verilir. 28 Aralık 2026'da alanın temel kaynakları da web üzerinden kontrol edildi. Wilcoxon (1945) için dergi, cilt ve sayfa doğrulandı, DOI kaydı arama sonuçlarında görülemedi. "✔ (vize)" işareti kaynağın vize raporunda doğrulandığını ve künyenin değiştirilmeden alındığını gösterir. Makalede yalnızca bu listedeki kaynaklar kullanılır.
 
 ## Vize raporundan gelen kaynaklar
 
 | # | Kaynak | Bağlantı | Durum |
 |---|---|---|---|
-| 1 | A. Radford et al., "Robust speech recognition via large-scale weak supervision," ICML 2023, PMLR 202, pp. 28492–28518 | arXiv:2212.04356 | ○ |
+| 1 | A. Radford et al., "Robust speech recognition via large-scale weak supervision," ICML 2023, PMLR 202, pp. 28492–28518 | arXiv:2212.04356 | ✔ |
 | 2 | S. Mussakhojayeva et al., "Multilingual speech recognition for Turkic languages," Information 14(2):74, 2023 | doi:10.3390/info14020074 | ✔ (vize) |
 | 3 | Y. Görmez, "Customized deep learning based Turkish automatic speech recognition system supported by language model," PeerJ Comput. Sci. 10:e1981, 2024 | doi:10.7717/peerj-cs.1981 | ✔ (vize) |
 | 4 | A. Safaya, E. Erzin, "Experiments on Turkish ASR with self-supervised speech representation learning," 2022 | arXiv:2210.07323 | ✔ (vize) |
@@ -38,22 +38,22 @@ Bu listede ✔ işareti, kaynağın künyesinin (yazar, başlık, yer, DOI veya 
 
 | # | Kaynak | Bağlantı | Kullanım yeri | Durum |
 |---|---|---|---|---|
-| 28 | E. J. Hu et al., "LoRA: Low-rank adaptation of large language models," ICLR 2022 | arXiv:2106.09685 | LoRA | ○ |
-| 29 | T. Dettmers et al., "QLoRA: Efficient finetuning of quantized LLMs," NeurIPS 2023 | arXiv:2305.14314 | QLoRA, NF4 | ○ |
-| 30 | P. Lewis et al., "Retrieval-augmented generation for knowledge-intensive NLP tasks," NeurIPS 2020 | arXiv:2005.11401 | RAG | ○ |
+| 28 | E. J. Hu et al., "LoRA: Low-rank adaptation of large language models," ICLR 2022 | arXiv:2106.09685 | LoRA | ✔ |
+| 29 | T. Dettmers et al., "QLoRA: Efficient finetuning of quantized LLMs," NeurIPS 2023 | arXiv:2305.14314 | QLoRA, NF4 | ✔ |
+| 30 | P. Lewis et al., "Retrieval-augmented generation for knowledge-intensive NLP tasks," NeurIPS 2020 | arXiv:2005.11401 | RAG | ✔ |
 | 31 | L. Wang et al., "Multilingual E5 text embeddings: A technical report," 2024 | arXiv:2402.05672 | Getirici gömmeleri | ✔ |
 | 32 | S. Robertson, H. Zaragoza, "The probabilistic relevance framework: BM25 and beyond," Found. Trends Inf. Retr. 3(4):333–389, 2009 | doi:10.1561/1500000019 | BM25 ablation | ✔ |
 | 33 | M. Popović, "chrF: character n-gram F-score for automatic MT evaluation," WMT 2015, pp. 392–395 | doi:10.18653/v1/W15-3049 | chrF | ✔ |
 | 34 | M. Popović, "chrF++: words helping character n-grams," WMT 2017, pp. 612–618 | doi:10.18653/v1/W17-4770 | chrF++ | ✔ |
-| 35 | F. Wilcoxon, "Individual comparisons by ranking methods," Biometrics Bulletin 1(6):80–83, 1945 | doi:10.2307/3001968 | Wilcoxon testi | ○ |
-| 36 | S. Holm, "A simple sequentially rejective multiple test procedure," Scand. J. Statist. 6(2):65–70, 1979 | jstor.org/stable/4615733 | Holm düzeltmesi | ○ |
-| 37 | B. Efron, "Bootstrap methods: Another look at the jackknife," Ann. Statist. 7(1):1–26, 1979 | doi:10.1214/aos/1176344552 | Bootstrap GA | ○ |
-| 38 | P. Koehn, "Statistical significance tests for machine translation evaluation," EMNLP 2004, pp. 388–395 | aclanthology.org/W04-3250 | Eşleştirilmiş bootstrap | ○ |
+| 35 | F. Wilcoxon, "Individual comparisons by ranking methods," Biometrics Bulletin 1(6):80–83, 1945 | doi:10.2307/3001968 | Wilcoxon testi | ◐ |
+| 36 | S. Holm, "A simple sequentially rejective multiple test procedure," Scand. J. Statist. 6(2):65–70, 1979 | jstor.org/stable/4615733 | Holm düzeltmesi | ✔ |
+| 37 | B. Efron, "Bootstrap methods: Another look at the jackknife," Ann. Statist. 7(1):1–26, 1979 | doi:10.1214/aos/1176344552 | Bootstrap GA | ✔ |
+| 38 | P. Koehn, "Statistical significance tests for machine translation evaluation," EMNLP 2004, pp. 388–395 | aclanthology.org/W04-3250 | Eşleştirilmiş bootstrap | ✔ |
 | 39 | R. Dror et al., "The hitchhiker's guide to testing statistical significance in NLP," ACL 2018, pp. 1383–1392 | doi:10.18653/v1/P18-1128 | Test seçimi | ✔ |
-| 40 | C. Zhou et al., "LIMA: Less is more for alignment," NeurIPS 2023 | arXiv:2305.11206 | LoRA veri yeterliliği | ○ |
+| 40 | C. Zhou et al., "LIMA: Less is more for alignment," NeurIPS 2023 | arXiv:2305.11206 | LoRA veri yeterliliği | ✔ |
 | 41 | T. Gebru et al., "Datasheets for datasets," Commun. ACM 64(12):86–92, 2021 | doi:10.1145/3458723 | Veri kartı | ✔ |
 | 42 | C. Chen et al., "HyPoradise: An open baseline for generative speech recognition with LLMs," NeurIPS 2023 (Datasets & Benchmarks) | arXiv:2309.15701 | LLM ile ASR düzeltme | ✔ |
 | 43 | P. Peng, B. Yan, S. Watanabe, D. Harwath, "Prompting the hidden talent of web-scale speech models for zero-shot task generalization," Interspeech 2023 | arXiv:2305.11095 | Whisper istemleme, code-switching | ✔ |
-| 44 | N. Reimers, I. Gurevych, "Sentence-BERT: Sentence embeddings using Siamese BERT-networks," EMNLP-IJCNLP 2019, pp. 3982–3992 | doi:10.18653/v1/D19-1410 | Cümle gömmeleri | ○ |
+| 44 | N. Reimers, I. Gurevych, "Sentence-BERT: Sentence embeddings using Siamese BERT-networks," EMNLP-IJCNLP 2019, pp. 3982–3992 | doi:10.18653/v1/D19-1410 | Cümle gömmeleri | ✔ |
 
 Toplam: 44 kaynak (en az 25 şartı karşılanır). Makaleye yalnızca metinde gerçekten atıf yapılanlar alınır.

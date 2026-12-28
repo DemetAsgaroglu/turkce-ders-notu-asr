@@ -161,7 +161,7 @@ def developments():
             "Gümüş referans mutlak kaliteyi değil yalnızca değişimi ölçer.",
             "24 parça için referans tablosu (`referanslar.tsv`), yazım kılavuzu ve durum alanı (bekliyor / dogrulandi).",
             "İnsan referansı olmadan \"özet iyi mi?\" sorusu yanıtlanamaz.",
-            "Betik model taslağını tabloya koyar; insan kılavuza göre düzeltir ve `durum=dogrulandi` yapar. Değerlendirme yalnızca doğrulanmış satırları kullanır.",
+            "İnsan, ders metnini okuyup özet ve soruları Excel dosyasına (`referans_ozetler.xlsx`) kendisi yazar; `referans_excel.py --aktar` bunları tabloya `durum=dogrulandi` olarak geçirir. Değerlendirme yalnızca doğrulanmış satırları kullanır.",
             "–", "–", "–",
             "csv.",
             "Yeni: `kod/veri/referans_hazirla.py`, `veri/referans_ozet/kilavuz.md`, `referanslar.tsv`.",
@@ -207,12 +207,12 @@ def developments():
         ("Uçtan uca demo", [
             "Adımlar ayrı betiklerdi.",
             "Tek komutla video → ders notu çalışan bir demo yoktu.",
-            "`demo.py`: YouTube indirme, ffmpeg kesme, Whisper, (isteğe bağlı) RAG, Qwen3 özet + sorular, Markdown ders notu ve RTF.",
+            "`demo.py`: YouTube indirme, Whisper (ayrı süreçte; ffmpeg kurulumu gerekmez), (isteğe bağlı) RAG, Qwen3 özet + sorular, Markdown ders notu ve RTF.",
             "Tekrarlanabilirlik ve sunum için.",
             "Her aşamanın süresi ölçülür ve `islem_hatti_rtf.csv` dosyasına yazılır.",
             "–", "–", "–", "yt-dlp, faster-whisper, transformers.",
             "Yeni: `kod/demo/demo.py`.",
-            "Varsayılan: large-v3, 5:00–7:15 arası.", "Henüz uçtan uca çalıştırılmadı: Kaggle YouTube'dan indirmeye uygun değil, demo kişisel bilgisayarda çalıştırılmalı.",
+            "Varsayılan: large-v3, 5:00–7:15 arası.", "Ses okuma, kesme, süreç ayrımı ve çıktı yazımı sahte modellerle denendi. Gerçek modellerle henüz çalıştırılmadı; kişisel bilgisayarda `DEMO.bat` ile çalıştırılır.",
             ("Demo çıktısı `sonuclar/demo/` klasöründe." if veri.demo_note() else "**Bekliyor.** Komut Bölüm 5.5'te; tek seferlik ve birkaç dakikalık bir iştir."),
         ]),
         ("Orkestratör, Colab defteri ve LLM'siz taban çizgisi", [
@@ -626,7 +626,7 @@ python kod/rapor/belge_uret.py --masaustu              # rapor, makale (docx+pdf
               "oturumun çıktısı Add Input ile eklenirse defter kaldığı yerden devam eder. Aynı işi yapan Colab defteri de "
               "`notebooks/` klasöründedir, ancak Colab'da tarayıcı sekmesi açık kalmalıdır.")
     doc.add_heading("5.5 Demo kullanımı", 2)
-    code(doc, '''python kod/demo/demo.py --video EEFm-EhVjTk --baslangic 300 --bitis 435 --rag
+    code(doc, '''python kod/demo/demo.py --video EEFm-EhVjTk --baslangic 300 --bitis 435
 python kod/demo/demo.py --ses ders.wav --adaptor modeller/lora/r16/final''')
     para(doc, "Çıktı: `sonuclar/demo/<ad>.md` (transkript, özet, sorular) ve `sonuclar/rtf/islem_hatti_rtf.csv` (aşama süreleri).")
 

@@ -1,5 +1,7 @@
 yt-dlp==2026.10.21
 faster-whisper==1.2.1
+# av 19, faster-whisper 1.2.1 ile uyumsuz (metadata_errors kaldırıldı)
+av>=11,<19
 nvidia-cublas-cu12==12.9.2.10
 nvidia-cudnn-cu12==9.28.1.4
 torch==2.14.1
@@ -18,4 +20,5 @@ matplotlib>=3.8
 pytest>=8.0
 python-docx>=1.1
 python-pptx>=1.0
+openpyxl>=3.1
 docx2pdf>=0.1.8; sys_platform == "win32"
