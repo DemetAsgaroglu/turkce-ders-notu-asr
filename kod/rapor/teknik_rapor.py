@@ -1,5 +1,5 @@
 # NLP_Final_Teknik_Calisma_Raporu.docx üretimi
-# amaç: projeyi baştan sona öğretmek ve sözlü savunmaya hazırlamak. sayılar sonuç dosyalarından okunur
+# projenin yöntemini, deneylerini ve çalıştırılmasını ayrıntılı anlatır. sayılar sonuç dosyalarından okunur
 
 import datetime
 
@@ -136,7 +136,7 @@ def developments():
             "Analiz birimi parçadır; 3 seed önce parça içinde ortalanır (sahte tekrar önlenir).",
             "Yüzdelik bootstrap, Wilcoxon, Holm-Bonferroni, MixedLM.",
             "Bkz. Bölüm 3.13–3.14.",
-            "Varsayımları az, NLP'de yaygın ve savunması kolay.",
+            "Varsayımları az, NLP'de yaygın ve yorumlaması kolay.",
             "scipy, statsmodels, numpy.",
             "Yeni: `kod/deney/istatistik.py`.",
             "2000 bootstrap tekrarı, seed 42, α=0,05.",
@@ -145,7 +145,7 @@ def developments():
         ]),
         ("Profesyonel grafikler", [
             "Vize raporunda grafik yoktu.",
-            "Hata yayılımı eğrileri değerlendirme ölçütünde açıkça isteniyor.",
+            "Hata oranı ile kalite arasındaki ilişki tablolardan zor okunuyordu.",
             "Yayılım eğrisi (GA bantlı), H4 farkı, enjeksiyon kalibrasyonu, RTF ve yöntem karşılaştırma grafikleri.",
             "Okuyucunun eğilimi tek bakışta görmesi için.",
             "Renk körlüğüne uygun doğrulanmış palet, doğrudan etiketleme (lejant yerine), 300 dpi.",
@@ -188,7 +188,7 @@ def developments():
             "Lisans bilgisi `videolar.csv` dosyasında vardı.",
             "Veri kartı, türetilmiş verilerin lisansı ve kişisel veri değerlendirmesi yoktu.",
             "Gebru vd. (2021) şablonunda veri kartı.",
-            "Değerlendirme ölçütü (veri katkısı, 15 puan).",
+            "Verinin nasıl toplandığı, sınırları ve paylaşım koşulları bilinmeden başkası tarafından doğru kullanılamaz.",
             "Bileşen, ayrım, lisans, sınırlılık ve kişisel veri başlıkları yazıldı.",
             "–", "–", "–", "–",
             "Yeni: `veri/VERI_KARTI.md`.",
@@ -197,7 +197,7 @@ def developments():
         ]),
         ("RTF ölçümü", [
             "Vizede yaklaşık hız katları verilmişti.",
-            "Değerlendirme ölçütü RTF'nin raporlanmasını istiyor.",
+            "Yaklaşık hız katları video bazında ölçülmüş bir RTF'nin yerini tutmaz.",
             "ASR günlüklerinden video bazında RTF; demo için uçtan uca işlem hattı RTF'si.",
             "Sistemin sınıfta pratik kullanılabilirliği hızına bağlıdır.",
             "RTF = işlem süresi / ses süresi; 24 video toplanır.",
@@ -284,7 +284,7 @@ def section1(doc):
     para(doc, "Vize özet/soru baseline'ı (8 parça, gümüş referans): ROUGE-1 small 0,502, medium 0,508, large-v3 0,549; "
               "terim koruma 0,768 / 0,739 / 0,838; soru benzerliği 0,268 / 0,286 / 0,170.")
     doc.add_heading("1.8 Final öncesindeki eksiklikler", 2)
-    table(doc, ["Final ölçütü", "Vizedeki durum", "Eksik"], [
+    table(doc, ["Konu", "Vizedeki durum", "Finalde eklenmesi gereken"], [
         ["Hata enjeksiyonu", "Yok", "Seed'li, türlere ayrılmış, seviyeli enjeksiyon"],
         ["Telafi (Slayt-RAG, LoRA)", "Yok", "RAG, QLoRA, birleşimi, ablation"],
         ["Deneysel titizlik", "8 parça, test yok", "Güç, 3 seed, anlamlılık testleri, Holm"],
@@ -292,7 +292,7 @@ def section1(doc):
         ["Hata analizi", "Tablo I örnekleri", "Örnekli, türlere göre analiz ve öneriler"],
         ["Tekrarlanabilirlik", "Ayrı betikler", "Orkestratör, demo, RTF, testler"],
         ["Makale", "27 kaynak, grafik yok", "≥25 doğrulanmış kaynak, yayılım eğrileri"],
-    ], caption="Tablo 1.4. Vize ve final ölçütleri karşılaştırması")
+    ], caption="Tablo 1.4. Vizedeki durum ve finalde tamamlanan eksikler")
 
 
 def section2(doc):
@@ -655,98 +655,25 @@ python kod/demo/demo.py --ses ders.wav --adaptor modeller/lora/r16/final''')
 
 
 def section6(doc):
-    doc.add_heading("Bölüm 6: Sözlü Savunmaya Hazırlık", 1)
-    qa = [
-        ("Neden gerçek ASR çıktısı yerine yapay hata kullandınız?",
-         "Gerçek çıktıda hata miktarı ve türü kontrol edilemez; aynı parçada WER'i %5'ten %30'a ayarlayamam. Yapay enjeksiyon "
-         "hatayı bağımsız değişken yapar ve nedensel etki ölçülür. Gerçekçiliği korumak için S:D:I oranını gerçek large-v3 "
-         "hatalarından aldım ve gerçek Whisper çıktılarını da aynı eğride gösterdim."),
-        ("Üç seed neden yeterli? Seed'ler bağımsız örnek mi?",
-         "Seed'ler enjeksiyon rastgeleliğini ölçer, bağımsız örnek değildir. Bu yüzden önce parça içinde ortalama alıyorum; "
-         "test parça düzeyinde (n=18). Karma ve terim koşullarında 3 seed kullandım; süre nedeniyle silme, ekleme ve değiştirme tek seed ile çalıştı, bunu sınırlılıklarda yazdım."),
-        ("Gümüş referans nedir, neden kullandınız?",
-         "Aynı modelin temiz transkriptten ürettiği çıktı. Yayılımı, yani girdideki hatanın çıktıyı ne kadar değiştirdiğini ölçer. "
-         "Mutlak kaliteyi ölçmez ve yöntem karşılaştırmasında baseline'ı kayırır. Bu yüzden 24 kontrol edilmiş referansla "
-         "değerlendirmeyi yineledim."),
-        ("Referans özetleri kim yazdı?",
-         "Taslaklar yapay zekâ ile yazıldı, iki kişi ders metniyle karşılaştırarak kontrol etti. Bunu makalede açıkça yazdım. "
-         "Referanslar değerlendirilen Qwen3 modelinin çıktısı değil, bu yüzden baseline'ı kayırmıyor. Sınırlılığı: parça başına "
-         "tek referans var ve kontrol edenler arası uyumu ölçmedim."),
-        ("İki referans neden farklı büyüklükte sonuç verdi?",
-         "Gümüş referans modelin kendi cümlelerine benzerliği ölçer; aynı bilgi farklı cümleyle yazılınca da düşer. Kontrol "
-         "edilmiş referans bilginin doğru özete yakınlığını ölçer ve orada fark küçük çıktı. Bu yüzden H3'ün etkisi küçük, H4 "
-         "ise kısmen desteklendi diyorum."),
-        ("HAO neden gerekli, ROUGE yetmez mi?",
-         "ROUGE çıktının referansa benzerliğini ölçer, hatanın nereden geldiğini söylemez. HAO doğrudan \"girdiye koyduğum yanlış "
-         "kelime çıktıda var mı\" sorusunu yanıtlar. Yüksek ROUGE ama yüksek HAO, modelin hatayı kopyaladığını gösterir."),
-        ("Neden chrF++?",
-         "Türkçe eklemeli bir dildir: \"indeks\" ile \"indekste\" ROUGE'da farklı kelimedir. chrF++ karakter n-gram'larıyla bu "
-         "kısmi eşleşmeyi ödüllendirir ve biçimbilimsel açıdan zengin dillerde insan yargısıyla daha uyumludur."),
-        ("Neden t-testi yerine Wilcoxon?",
-         "n=18 küçük ve farkların normal dağıldığını varsayamam. Wilcoxon sıralara dayanır, aykırı değerlere dayanıklıdır; "
-         "normal dağılımda bile gücü t-testinin ~%95'idir."),
-        ("Holm düzeltmesini neden yaptınız?",
-         "Birçok koşul ve ölçütü test ettiğimde şans eseri anlamlı sonuç bulma olasılığı artar. Holm aile hata oranını α'da tutar "
-         "ve Bonferroni'den daha az tutucudur."),
-        ("Test verisi sızıntısını nasıl önlediniz?",
-         "(1) Konuşmacı düzeyinde ayrım ve otomatik test; (2) değiştirme sözlüğü ve S:D:I oranı yalnızca geliştirme verisinden; "
-         "(3) RAG terim ipuçları yalnızca altın transkriptten önce hazırlanmış ön sözlükten; (4) k ve checkpoint seçimi test "
-         "görülmeden geliştirme/doğrulama verisinde."),
-        ("Neden Slayt-RAG değil de Materyal-RAG?",
-         "Hocaların slaytlarına ulaşamadım. Başka bir kaynağı slayt diye raporlamak bilimsel olarak yanlış olurdu. Açık lisanslı "
-         "aynı konulu metin kullandım ve adını doğru koydum. Kod slaytla aynı şekilde çalışır."),
-        ("LoRA eğitim verisi yeterli mi?",
-         "LoRA burada yeni bilgi değil, gürültüye karşı tutarlılık ve biçim öğretir. Bu tür uyarlamalarda birkaç yüz–bin örnek "
-         "yeterli bulunmuştur (LIMA). 903 geçerli eğitim örneği, farklı konuşmacıdan doğrulama ve erken durdurma kullandım."),
-        ("Öz-damıtmanın sınırı nedir?",
-         "Hedef, modelin ham large-v3 girdisinden ürettiği çıktıdır; yani Whisper'ın kendi hataları hedefte kalabilir. Model "
-         "hatayı düzeltmeyi değil, ek gürültüde aynı çıktıyı vermeyi öğrenir. Bunu sınırlılık olarak raporladım."),
-        ("H2 neden desteklenmedi?",
-         "Beklentim büyük modelin terimlerde az kazanmasıydı. Tersine THO %47, WER %25,7 iyileşti; GA sıfırı içermiyor. Büyük "
-         "model çok dilli verideki İngilizce terimleri daha iyi öğrenmiş görünüyor. Beklenmeyen sonucu olduğu gibi raporladım."),
-        ("RAG neden işe yaramadı?",
-         "Getirilen Vikikitap metni düzgün ve tanım biçiminde, ders konuşması ise dağınık ve hatalı. 4B'lik model bazen kolay "
-         "olanı, yani getirilen metni özetledi. İstemde \"materyali yalnızca terimleri anlamak için kullan\" dememe rağmen buna "
-         "her zaman uymadı. Kanıtım: özetlerde derste geçmeyen terimlerin payı %5–11'den %22–32'ye çıktı ve ablation'da uzun "
-         "metin çıkarılıp yalnızca terim ipucu verilince sonuç iyileşti."),
-        ("QLoRA neden fark yaratmadı?",
-         "Hedefim öz-damıtmaydı: model hatayı düzeltmeyi değil, aynı çıktıyı korumayı öğrendi. Doğrulama kaybı da baştan "
-         "düşüktü ve çok az azaldı (0,2816 → 0,2787). Ayrıca süre nedeniyle 1 epoch eğittim. Temiz transkriptten üretilmiş "
-         "veya insan yazımı hedefler gerekirdi."),
-        ("Yöntemler iyileşme sağlamadıysa projenin katkısı ne?",
-         "Asıl katkı ölçümde: terim hatalarının çıktıyı eşit sayıdaki diğer hatalardan daha fazla değiştirdiğini ve özetten terimleri sildiğini kontrollü biçimde gösterdim. "
-         "Telafi sonuçları da bilgi veriyor: genel materyalle RAG'in özetleri dersten uzaklaştırabildiğini ve benzerlik ölçütünün "
-         "tek başına bunu açıklayamadığını gösterdim."),
-        ("Kaynak desteği ölçütünü sonuçları gördükten sonra mı eklediniz? Bu doğru mu?",
-         "Evet, sonradan ekledim ve raporda keşifsel olarak işaretledim. Nedeni, planladığım referansın baseline'ın kendi çıktısı "
-         "olması ve karşılaştırmada onu kayırması. H5 kararını yine planlanan analize göre verdim; ek ölçütler yalnızca nedenini "
-         "açıklıyor. Doğrulamak için yeni veride tekrarlanmalı."),
-        ("%5 hatada benzerlik neden birden 1'den 0,58'e düşüyor?",
-         "1 değeri tanım gereğidir, çünkü referans aynı modelin temiz çıktısıdır. Açgözlü çözmede tek kelime değişince model başka "
-         "ama geçerli bir cümle kurabilir. Bu yüzden eğimi temiz nokta olmadan da hesapladım: yarıya iniyor ama anlamlı kalıyor."),
-        ("Ekstraktif yöntemde silme neden %5'te bile büyük düşüş yaptı?",
-         "Yöntem sabit konumlu pencereler seçer; tek bir silme sonraki tüm pencerelerin sınırlarını kaydırır. Bu, yöntemin konum "
-         "duyarlılığıdır, anlam kaybı değildir."),
-        ("RTF ne anlama geliyor?",
-         "large-v3'ün RTF'si 0,096: 1 saatlik ders yaklaşık 6 dakikada yazıya dökülür. Özet ve sorular dahil uçtan uca demoda RTF "
-         "0,376 çıktı, yani 1 saatlik ders kabaca 23 dakikada ders notuna dönüşür. Sınıf sonrası not üretimi için yeterli."),
-        ("Bootstrap GA nasıl hesaplanır?",
-         "18 parçadan yerine koyarak 18 parça 2000 kez çekilir; her seferin ortalaması alınır; %2,5 ve %97,5 yüzdelikleri GA'dır."),
-        ("Karma etkili model neden?",
-         "Her parçanın kendi zorluğu var. Parçayı rastgele etki olarak modelleyince WER'in etkisi parçalar arası farktan ayrılır."),
-        ("Çalışmanın özgün katkısı nedir?",
-         "(1) Türkçe ders kayıtlarında terim düzeyinde hata yayılımını kontrollü enjeksiyonla ölçmesi (taramamda benzerine rastlamadım); (2) THO ve HAO ölçütleri; "
-         "(3) eşleşik terim/terim dışı kontrollü enjeksiyon (H4); (4) lisanslı, veri kartlı altın transkript ve sözlük."),
-        ("Sonuçlar genellenebilir mi?",
-         "Sınırlı: 2 test konuşmacısı, dar konu alanı (veri yapıları/C). Yöntem ve kod genellenebilir; bulguların genellenmesi için daha çok konuşmacı ve alan gerekir."),
-        ("Whisper'a terim listesi istem olarak verilseydi?",
-         "Peng vd. (2023) Whisper'ın istemle yönlendirilebileceğini gösterdi. Bu, ASR aşamasında bir telafi yöntemi olur ve gelecek çalışma olarak önerilmiştir."),
-    ]
-    for i, (q, a) in enumerate(qa, 1):
-        p = doc.add_paragraph()
-        r = p.add_run(f"S{i}. {q}")
-        r.bold = True
-        para(doc, a, align="justify")
+    doc.add_heading("Bölüm 6: Sonuç ve Öneriler", 1)
+    doc.add_heading("6.1 Sonuç", 2)
+    para(doc, "Bu çalışmada Türkçe ders kayıtlarında konuşma tanıma hatalarının otomatik özet ve soru üretimine etkisi kontrollü "
+              "hata enjeksiyonuyla ölçülmüş ve iki telafi yöntemi denenmiştir.", align="justify")
+    bullets(doc, [
+        "İngilizce terimler Türkçe terimlerden yaklaşık dört kat daha sık yanlış tanınır (H1, terim dili düzeyinde).",
+        "Whisper modeli büyüdükçe en büyük kazanç terimlerde görülür; bu, H2'deki beklentinin tersidir.",
+        "Hata arttıkça üretilen metin temiz girdideki çıktıdan uzaklaşır; kontrol edilmiş referansa göre kayıp anlamlı ama küçüktür (H3).",
+        "Terim hataları çıktıyı eşit sayıda terim dışı hatadan daha fazla değiştirir ve özetten terimleri siler; genel benzerlikteki ek zarar gösterilememiştir (H4 kısmen desteklenmiştir).",
+        "Materyal-RAG özetleri dersten uzaklaştırmış, QLoRA anlamlı bir fark yaratmamıştır (H5 desteklenmemiştir).",
+    ])
+    doc.add_heading("6.2 Öneriler ve gelecek çalışmalar", 2)
+    bullets(doc, [
+        "Terim listesini Whisper'a başlangıç istemi olarak vermek ve hatayı kaynağında azaltmak.",
+        "Genel ansiklopedi metni yerine dersin kendi slaytlarıyla Slayt-RAG denemek.",
+        "QLoRA hedeflerini öz-damıtma yerine elle düzeltilmiş transkriptlerden üretmek.",
+        "Referans özetleri birden fazla kişiye baştan yazdırmak ve yorumcular arası uyumu ölçmek.",
+        "Daha çok konuşmacı ve farklı ders alanlarıyla deneyi yinelemek.",
+    ])
 
 
 def build(path):
@@ -760,10 +687,11 @@ def build(path):
     para(doc, "Final Teknik Çalışma Raporu", align="center", size=14)
     para(doc, "Demet Aşgaroğlu · Bilgisayar Mühendisliği Tezli Yüksek Lisans, Kayseri Üniversitesi", align="center")
     para(doc, f"Belge üretim tarihi: {datetime.date.today():%d.%m.%Y}", align="center", size=9)
-    note_box(doc, "Belgenin durumu:", "Bütün deney sonuçları gerçektir ve sonuç dosyalarından okunur. Referans "
+    note_box(doc, "Not:", "Tablolardaki sayılar doğrudan deney sonuç dosyalarından okunmuştur. Referans "
              "özetlerin taslağı yapay zekâ ile yazılmış, iki kişi tarafından kontrol edilmiştir.")
     doc.add_page_break()
     for builder in (section1, section2, section3, section4, section5, section6):
         builder(doc)
-        doc.add_page_break()
+        if builder is not section6:
+            doc.add_page_break()
     doc.save(path)
